@@ -31,6 +31,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local audit & lead persistence
+/.dpls-data/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -1,0 +1,276 @@
+import {
+  BRAND_NAME,
+  CALENDLY_URL,
+  SITE_NAME,
+  SUPPORT_EMAIL,
+  WHATSAPP_URL,
+} from "@/lib/site";
+import type { ComparativeAuditResult, RoadmapPhase } from "@/types/audit";
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function buildAuditEmailHtml(params: {
+  recipientName: string;
+  selectedPlan: "sprint" | "retainer";
+  audit: ComparativeAuditResult;
+  shareUrl: string;
+}): string {
+  const { recipientName, selectedPlan, audit, shareUrl } = params;
+  const planTitle =
+    selectedPlan === "retainer"
+      ? "Plan 2: Dedicated Tech Partner (Detailed Retainer)"
+      : "Plan 1: 14-Day Performance & Automation Sprint";
+  const planPricing =
+    selectedPlan === "retainer" ? "$2,500/mo · ₹1,20,000/mo" : "$1,800 fixed · ₹85,000 fixed";
+
+  const roadmap: RoadmapPhase[] =
+    selectedPlan === "retainer" ? audit.roadmapPlan2 : audit.roadmapPlan1;
+
+  const bottlenecksHtml = audit.bottlenecks
+    .slice(0, 4)
+    .map(
+      (b) => `
+      <tr>
+        <td style="padding:12px 14px;border-bottom:1px solid #e2e8f0;">
+          <div style="font-size:12px;font-weight:700;color:#b91c1c;text-transform:uppercase;letter-spacing:0.04em;">${escapeHtml(
+            b.impact
+          )} · ${escapeHtml(b.category)}</div>
+          <div style="font-size:15px;font-weight:700;color:#0f172a;margin:4px 0;">${escapeHtml(
+            b.title
+          )}</div>
+          <div style="font-size:13px;color:#475569;margin-bottom:6px;">${escapeHtml(
+            b.currentIssue
+          )}</div>
+          <div style="font-size:13px;color:#047857;font-weight:600;">DPLS Fix: ${escapeHtml(
+            b.dplsFix
+          )}</div>
+        </td>
+      </tr>`
+    )
+    .join("");
+
+  const roadmapHtml = roadmap
+    .map(
+      (phase) => `
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:700;color:#0284c7;text-transform:uppercase;">${escapeHtml(
+          phase.days
+        )}</div>
+        <div style="font-size:15px;font-weight:700;color:#0f172a;margin:2px 0 6px;">${escapeHtml(
+          phase.phase
+        )} — ${escapeHtml(phase.focus)}</div>
+        <ul style="margin:0;padding-left:18px;font-size:13px;color:#334155;line-height:1.5;">
+          ${phase.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+        </ul>
+      </div>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${escapeHtml(audit.domain)} Comparative Audit — ${SITE_NAME}</title>
+</head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;">
+          <!-- Header -->
+          <tr>
+            <td style="background:#050b16;padding:28px 28px 24px;color:#f8fafc;">
+              <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;">${SITE_NAME} by ${BRAND_NAME}</div>
+              <h1 style="margin:8px 0 6px;font-size:24px;line-height:1.25;color:#ffffff;">Technical &amp; Comparative Audit for ${escapeHtml(
+                audit.domain
+              )}</h1>
+              <p style="margin:0;font-size:14px;color:#94a3b8;">Prepared for ${escapeHtml(
+                recipientName
+              )} · ${escapeHtml(audit.strategy.toUpperCase())} Scan · ${escapeHtml(
+    audit.detectedStack.framework
+  )}</p>
+            </td>
+          </tr>
+
+          <!-- Score Comparison -->
+          <tr>
+            <td style="padding:24px 28px 16px;">
+              <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:10px 0;">
+                <tr>
+                  <td width="50%" style="background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;padding:16px;text-align:center;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#be123c;">Current Site Score</div>
+                    <div style="font-size:36px;font-weight:800;color:#e11d48;margin:4px 0;">${
+                      audit.overallScoreCurrent
+                    }<span style="font-size:16px;font-weight:600;color:#9f1239;">/100</span></div>
+                    <div style="font-size:12px;color:#881337;">LCP ${escapeHtml(
+                      audit.coreWebVitals.lcp
+                    )} · TBT ${escapeHtml(audit.coreWebVitals.tbt)}</div>
+                  </td>
+                  <td width="50%" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:16px;text-align:center;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#047857;">After Dev Pattern Labs</div>
+                    <div style="font-size:36px;font-weight:800;color:#059669;margin:4px 0;">${
+                      audit.overallScoreDpls
+                    }<span style="font-size:16px;font-weight:600;color:#065f46;">/100</span></div>
+                    <div style="font-size:12px;color:#065f46;">LCP 0.7s · TBT &lt; 35ms · Sec 100/100</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Summary & Workflow ROI -->
+          <tr>
+            <td style="padding:8px 28px 18px;">
+              <div style="background:#f8fafc;border-left:4px solid #0ea5e9;padding:14px 16px;border-radius:0 10px 10px 0;">
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#0284c7;margin-bottom:4px;">Architecture &amp; Automation Summary</div>
+                <p style="margin:0;font-size:14px;line-height:1.55;color:#1e293b;">${escapeHtml(
+                  audit.architectureBlueprint.summary
+                )}</p>
+                <p style="margin:8px 0 0;font-size:13px;font-weight:700;color:#0f172a;">
+                  Workflow Leak Impact: ~${audit.workflowAudit.estimatedWeeklyHoursWasted} hrs/week manual drag (${escapeHtml(
+                    audit.workflowAudit.estimatedAnnualSavingsUsd
+                  )} recoverable)
+                </p>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Bottlenecks -->
+          <tr>
+            <td style="padding:4px 28px 20px;">
+              <h2 style="font-size:16px;font-weight:800;margin:0 0 10px;color:#0f172a;">Priority Choke Points Detected</h2>
+              <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+                ${bottlenecksHtml}
+              </table>
+            </td>
+          </tr>
+
+          <!-- Selected Plan Roadmap -->
+          <tr>
+            <td style="padding:4px 28px 20px;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#059669;">Selected Execution Path</div>
+              <h2 style="font-size:16px;font-weight:800;margin:2px 0 4px;color:#0f172a;">${escapeHtml(
+                planTitle
+              )}</h2>
+              <p style="font-size:13px;color:#475569;margin:0 0 12px;">Typical Engagement: <strong>${escapeHtml(
+                planPricing
+              )}</strong></p>
+              ${roadmapHtml}
+            </td>
+          </tr>
+
+          <!-- Actions -->
+          <tr>
+            <td style="padding:8px 28px 28px;text-align:center;">
+              <a href="${escapeHtml(
+                shareUrl
+              )}" style="display:inline-block;background:#0ea5e9;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:14px 24px;border-radius:10px;margin:4px;">Open Interactive Report &amp; Code Blueprint</a>
+              <a href="${CALENDLY_URL}" style="display:inline-block;background:#059669;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:14px 24px;border-radius:10px;margin:4px;">Book 30-Min Architecture Call</a>
+              <div style="margin-top:14px;font-size:12px;color:#64748b;">
+                Prefer WhatsApp? <a href="${WHATSAPP_URL}" style="color:#0284c7;">Message our senior engineer directly</a> · Questions: ${SUPPORT_EMAIL}
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+export async function sendAuditReportEmail(params: {
+  to: string;
+  recipientName: string;
+  selectedPlan: "sprint" | "retainer";
+  audit: ComparativeAuditResult;
+  shareUrl: string;
+}): Promise<{ sent: boolean; provider: string; error?: string; messageId?: string }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return {
+      sent: false,
+      provider: "unconfigured",
+      error: "RESEND_API_KEY not configured",
+    };
+  }
+
+  const from =
+    process.env.RESEND_FROM_EMAIL ||
+    `${SITE_NAME} by ${BRAND_NAME} <onboarding@resend.dev>`;
+
+  const subject = `[Comparative Audit] ${params.audit.domain}: ${params.audit.overallScoreCurrent}/100 -> 99/100 Blueprint Ready`;
+  const html = buildAuditEmailHtml(params);
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [params.to],
+        reply_to: SUPPORT_EMAIL,
+        subject,
+        html,
+      }),
+    });
+
+    const payload = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      console.error("[Resend] Email delivery failed:", res.status, payload);
+      return {
+        sent: false,
+        provider: "resend",
+        error: payload?.message || `HTTP ${res.status}`,
+      };
+    }
+
+    // Optional internal notification to founder email
+    if (process.env.SALES_NOTIFY_EMAIL) {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from,
+          to: [process.env.SALES_NOTIFY_EMAIL],
+          subject: `New Audit Lead (${params.selectedPlan.toUpperCase()}): ${params.audit.domain} (${params.audit.overallScoreCurrent}/100)`,
+          html: `<p><strong>Lead:</strong> ${escapeHtml(params.recipientName)} (${escapeHtml(
+            params.to
+          )})</p><p><strong>URL:</strong> ${escapeHtml(
+            params.audit.url
+          )}</p><p><strong>Plan:</strong> ${escapeHtml(
+            params.selectedPlan
+          )}</p><p><a href="${escapeHtml(params.shareUrl)}">Open Full Report</a></p>`,
+        }),
+      }).catch(() => {});
+    }
+
+    return {
+      sent: true,
+      provider: "resend",
+      messageId: payload?.id,
+    };
+  } catch (err: any) {
+    console.error("[Resend] Request error:", err);
+    return {
+      sent: false,
+      provider: "resend",
+      error: err?.message || "Network error",
+    };
+  }
+}

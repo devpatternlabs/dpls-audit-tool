@@ -6,7 +6,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const audit = getAuditFromStore(id);
+  const { searchParams } = new URL(request.url);
+  const snapshotToken = searchParams.get("s");
+  const audit = await getAuditFromStore(id, snapshotToken);
 
   if (!audit) {
     return NextResponse.json({ error: "Audit report not found or expired." }, { status: 404 });

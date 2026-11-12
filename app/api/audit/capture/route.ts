@@ -1,10 +1,46 @@
 import { NextResponse } from "next/server";
-import type { LeadCapturePayload } from "@/types/audit";
+import { sendAuditReportEmail } from "@/lib/email";
+import {
+  encodeSnapshotToken,
+  getAuditFromStore,
+  saveAuditToStore,
+  saveLeadToStore,
+} from "@/lib/storage";
+import type { ComparativeAuditResult, LeadCapturePayload, LeadRecord } from "@/types/audit";
+
+function buildShareUrl(request: Request, auditId: string, token?: string): string {
+  const envOrigin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  let origin = envOrigin;
+  if (!origin) {
+    try {
+      origin = new URL(request.url).origin;
+    } catch {
+      origin = "https://dpls-audit-tool.vercel.app";
+    }
+  }
+  return token
+    ? `${origin}/report/${auditId}?s=${encodeURIComponent(token)}`
+    : `${origin}/report/${auditId}`;
+}
 
 export async function POST(request: Request) {
   try {
     const body: LeadCapturePayload = await request.json();
-    const { name, email, url, company, currentScore, bottlenecks, auditId, selectedPlan } = body;
+    const {
+      name,
+      email,
+      url,
+      company,
+      currentScore,
+      dplsScore,
+      bottlenecks,
+      auditId,
+      selectedPlan,
+      manualLeaks,
+      weeklyHoursWasted,
+      shareToken,
+      auditResult,
+    } = body;
 
     if (!email || !url) {
       return NextResponse.json(
@@ -13,28 +49,105 @@ export async function POST(request: Request) {
       );
     }
 
+    const planKey: "sprint" | "retainer" = selectedPlan === "retainer" ? "retainer" : "sprint";
     const planLabel =
-      selectedPlan === "retainer"
+      planKey === "retainer"
         ? "Plan 2: Dedicated Tech Partner (Monthly Retainer - Detailed Approach)"
         : "Plan 1: 14-Day Performance Sprint (Simple Quick-Win Approach)";
 
-    const leadInfo = {
-      name: name || "Anonymous Founder/Lead",
-      email: email.trim(),
-      url: url.trim(),
-      company: company || "N/A",
-      auditId: auditId || "N/A",
-      selectedPlan: planLabel,
-      currentScore: currentScore || "N/A",
-      bottlenecksSummary: Array.isArray(bottlenecks)
-        ? bottlenecks.map((b: any) => b.title || b).join(", ")
-        : "N/A",
-      capturedAt: new Date().toISOString(),
+    const resolvedAuditId =
+      auditId ||
+      auditResult?.id ||
+      `dpls-aud_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
+
+    let hydratedAudit: ComparativeAuditResult | null = await getAuditFromStore(
+      resolvedAuditId,
+      shareToken
+    );
+    if (!hydratedAudit && auditResult) {
+      hydratedAudit = auditResult;
+      await saveAuditToStore(resolvedAuditId, hydratedAudit);
+    }
+
+    const effectiveToken =
+      shareToken ||
+      hydratedAudit?.shareToken ||
+      (hydratedAudit ? encodeSnapshotToken(hydratedAudit) : "");
+
+    const shareUrl = body.shareUrl || buildShareUrl(request, resolvedAuditId, effectiveToken);
+
+    let domain = url.trim();
+    try {
+      domain = new URL(
+        domain.startsWith("http") ? domain : `https://${domain}`
+      ).hostname;
+    } catch {
+      // Keep string as domain fallback
+    }
+
+    const recipientName = name?.trim() || "Founder / Tech Lead";
+    const resolvedScore =
+      hydratedAudit?.overallScoreCurrent ?? (typeof currentScore === "number" ? currentScore : 0);
+    const resolvedDplsScore = hydratedAudit?.overallScoreDpls ?? dplsScore ?? 99;
+    const resolvedBottlenecks = hydratedAudit?.bottlenecks || bottlenecks || [];
+
+    // 1. Send Complete Comparative Report Email via Resend (when RESEND_API_KEY is configured)
+    let emailStatus: { sent: boolean; provider: string; error?: string; messageId?: string } = {
+      sent: false,
+      provider: "unconfigured",
     };
 
-    console.log("🔥 [DPLS LEAD CAPTURED - PITCH & CLOSE]", leadInfo);
+    if (hydratedAudit) {
+      emailStatus = await sendAuditReportEmail({
+        to: email.trim(),
+        recipientName,
+        selectedPlan: planKey,
+        audit: hydratedAudit,
+        shareUrl,
+      });
+    }
 
-    // 1. Dispatch to Discord Webhook
+    // 2. Save Lead Record to persistent store for /admin Sales Command Center
+    const nowIso = new Date().toISOString();
+    const leadId = `lead_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
+    const leadRecord: LeadRecord = {
+      id: leadId,
+      name: recipientName,
+      email: email.trim(),
+      company: company?.trim() || "N/A",
+      url: url.trim(),
+      domain,
+      auditId: resolvedAuditId,
+      currentScore: resolvedScore,
+      dplsScore: resolvedDplsScore,
+      selectedPlan: planKey,
+      bottlenecksCount: Array.isArray(resolvedBottlenecks) ? resolvedBottlenecks.length : 0,
+      topBottleneck:
+        Array.isArray(resolvedBottlenecks) && resolvedBottlenecks[0]
+          ? resolvedBottlenecks[0].title || String(resolvedBottlenecks[0])
+          : "Performance & Automation Tuning",
+      manualLeaks:
+        hydratedAudit?.workflowAudit.manualLeaks ||
+        (Array.isArray(manualLeaks) ? manualLeaks : []),
+      weeklyHoursWasted:
+        hydratedAudit?.workflowAudit.estimatedWeeklyHoursWasted ??
+        (typeof weeklyHoursWasted === "number" ? weeklyHoursWasted : 8),
+      emailSent: emailStatus.sent,
+      emailProvider: emailStatus.provider,
+      shareUrl,
+      status: "New",
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    await saveLeadToStore(leadRecord);
+
+    const bottlenecksSummary =
+      Array.isArray(resolvedBottlenecks) && resolvedBottlenecks.length > 0
+        ? resolvedBottlenecks.map((b: any) => b.title || b).join(", ")
+        : "N/A";
+
+    // 3. Dispatch to Discord / Slack / Custom Webhooks
     if (process.env.DISCORD_WEBHOOK_URL) {
       await fetch(process.env.DISCORD_WEBHOOK_URL, {
         method: "POST",
@@ -43,50 +156,62 @@ export async function POST(request: Request) {
           embeds: [
             {
               title: "⚡ NEW HIGH-INTENT LEAD: Comparative Audit Unlocked",
-              color: 0x10b981, // Emerald green
-              description: `Client requested roadmap & blueprint for **${leadInfo.url}**`,
+              color: 0x10b981,
+              description: `Client requested blueprint for **${url.trim()}** ([Open Report](${shareUrl}))`,
               fields: [
-                { name: "👤 Contact Name", value: leadInfo.name, inline: true },
-                { name: "📧 Work Email", value: leadInfo.email, inline: true },
-                { name: "🏢 Company", value: leadInfo.company, inline: true },
-                { name: "🎯 Selected Engagement Plan", value: leadInfo.selectedPlan, inline: false },
-                { name: "📉 Current Health Score", value: `${leadInfo.currentScore}/100 (DPLS Projected: 99/100)`, inline: false },
-                { name: "🚨 Detected Bottlenecks", value: leadInfo.bottlenecksSummary, inline: false },
-                { name: "💼 Pitch Action", value: `Approach ${leadInfo.email} with ${leadInfo.selectedPlan}`, inline: false }
+                { name: "👤 Contact Name", value: recipientName, inline: true },
+                { name: "📧 Work Email", value: email.trim(), inline: true },
+                { name: "🏢 Company", value: company?.trim() || "N/A", inline: true },
+                { name: "🎯 Selected Plan", value: planLabel, inline: false },
+                {
+                  name: "📉 Score Differential",
+                  value: `${resolvedScore}/100 → ${resolvedDplsScore}/100 · ~${leadRecord.weeklyHoursWasted} hrs/wk leak`,
+                  inline: false,
+                },
+                { name: "🚨 Top Bottlenecks", value: bottlenecksSummary, inline: false },
+                {
+                  name: "✉️ Automated Email Delivery",
+                  value: emailStatus.sent ? "Sent via Resend" : `Pending (${emailStatus.provider})`,
+                  inline: true,
+                },
               ],
               footer: { text: "Dev Pattern Labs | PatternAudit Engine" },
-              timestamp: new Date().toISOString(),
+              timestamp: nowIso,
             },
           ],
         }),
       }).catch((err) => console.error("Discord dispatch error:", err));
     }
 
-    // 2. Dispatch to Slack Webhook
     if (process.env.SLACK_WEBHOOK_URL) {
       await fetch(process.env.SLACK_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: `🔥 *New Audit Lead Ready to Close!*\n*Email:* ${leadInfo.email}\n*Website:* ${leadInfo.url}\n*Preferred Plan:* ${leadInfo.selectedPlan}\n*Score:* ${leadInfo.currentScore}/100 -> DPLS 99/100\n*Bottlenecks:* ${leadInfo.bottlenecksSummary}`,
+          text: `🔥 *New Audit Lead Captured!*\n*Email:* ${email.trim()} (${recipientName})\n*Website:* ${url.trim()}\n*Plan:* ${planLabel}\n*Score:* ${resolvedScore}/100 -> ${resolvedDplsScore}/100\n*Email Sent:* ${emailStatus.sent}\n*Report:* ${shareUrl}`,
         }),
       }).catch((err) => console.error("Slack dispatch error:", err));
     }
 
-    // 3. Dispatch to Custom CRM / Automation Webhook (n8n / Make / Zapier)
     if (process.env.CUSTOM_WEBHOOK_URL) {
       await fetch(process.env.CUSTOM_WEBHOOK_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(leadInfo),
+        body: JSON.stringify(leadRecord),
       }).catch((err) => console.error("Custom webhook dispatch error:", err));
     }
 
     return NextResponse.json(
       {
         success: true,
-        message: "Your executive blueprint and roadmap has been prepared.",
         unlocked: true,
+        leadId,
+        emailSent: emailStatus.sent,
+        emailProvider: emailStatus.provider,
+        shareUrl,
+        message: emailStatus.sent
+          ? `Full comparative blueprint & DB schema report emailed to ${email.trim()} and unlocked below.`
+          : "Full comparative blueprint unlocked below! You can download the Executive PDF or copy your permanent report link.",
       },
       { status: 200 }
     );

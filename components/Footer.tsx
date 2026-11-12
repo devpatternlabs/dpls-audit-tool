@@ -75,9 +75,14 @@ export default function Footer() {
 
         <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400">
           <p>© {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.</p>
-          <p className="flex items-center gap-1">
-            Engineered with high velocity for modern founders &amp; tech teams.
-          </p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="text-slate-500 hover:text-emerald-400 transition">
+              Sales Admin
+            </Link>
+            <p className="flex items-center gap-1">
+              Engineered with high velocity for modern founders &amp; tech teams.
+            </p>
+          </div>
         </div>
       </div>
     </footer>
