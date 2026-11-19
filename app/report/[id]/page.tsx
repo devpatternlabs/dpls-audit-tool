@@ -22,17 +22,23 @@ import {
 } from "@/components/BlueprintReportSections";
 import ScoreDial from "@/components/ScoreDial";
 import { BRAND_NAME, CALENDLY_URL, WHATSAPP_URL } from "@/lib/site";
-import type { ComparativeAuditResult } from "@/types/audit";
+import type { ComparativeAuditResult, SelectedPlanType } from "@/types/audit";
 
 function ReportViewer() {
   const params = useParams();
   const searchParams = useSearchParams();
   const id = params?.id as string;
   const snapshotToken = searchParams.get("s");
-  const initialPlan = searchParams.get("plan") === "retainer" ? "retainer" : "sprint";
+  const planParam = searchParams.get("plan");
+  const initialPlan: SelectedPlanType =
+    planParam === "rapid24_48h"
+      ? "rapid24_48h"
+      : planParam === "retainer"
+      ? "retainer"
+      : "sprint";
 
   const [report, setReport] = useState<ComparativeAuditResult | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<"sprint" | "retainer">(initialPlan);
+  const [selectedPlan, setSelectedPlan] = useState<SelectedPlanType>(initialPlan);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);

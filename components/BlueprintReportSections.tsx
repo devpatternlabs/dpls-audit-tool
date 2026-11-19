@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import {
+  Activity,
+  Bot,
   Check,
   CheckCircle2,
   Clock,
@@ -9,16 +11,19 @@ import {
   Copy,
   Cpu,
   Database,
+  ExternalLink,
   FileSearch,
   Lock,
+  Rocket,
   Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Workflow,
   XCircle,
+  Zap,
 } from "lucide-react";
-import type { ComparativeAuditResult, RoadmapPhase } from "@/types/audit";
+import type { ComparativeAuditResult, RoadmapPhase, SelectedPlanType } from "@/types/audit";
 
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
   return (
@@ -60,26 +65,26 @@ export function AuditSourceBanner({ audit }: { audit: ComparativeAuditResult }) 
         <span>{audit.auditSourceNote}</span>
       </div>
       <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-950/60 text-slate-300 self-start sm:self-auto">
-        {isPsi ? "Google PSI v5 Live" : "Live DOM + Network Telemetry"}
+        {isPsi ? "Google PageSpeed Insights v5 Certified" : "Live DOM & Network Inspection Engine"}
       </span>
     </div>
   );
 }
 
 export function AuditDiagnosticsPanel({ audit }: { audit: ComparativeAuditResult }) {
-  const { detectedStack, workflowAudit } = audit;
+  const { detectedStack, googleCrawlAudit, aiReadingAudit, techPlaybook, workflowAudit } = audit;
 
   return (
     <div className="space-y-8">
-      {/* Tech Fingerprint, Security Headers & SEO/AEO Grid */}
+      {/* 1. Core Technical Health Diagnostics (3 columns) */}
       {detectedStack && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 print-avoid-break">
-          {/* 1. Tech Stack Fingerprint */}
+          {/* Tech Stack Fingerprint */}
           <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
               <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
                 <Cpu className="w-4 h-4" />
-                <span>Detected Stack Profile</span>
+                <span>Detected Technology Profile</span>
               </div>
               <span className="text-[10px] font-mono text-slate-400">
                 {detectedStack.htmlSizeKb}KB HTML
@@ -88,124 +93,233 @@ export function AuditDiagnosticsPanel({ audit }: { audit: ComparativeAuditResult
 
             <div className="space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <span className="text-slate-400">Framework:</span>
+                <span className="text-slate-400">Framework / Core:</span>
                 <span className="font-semibold text-white text-right">{detectedStack.framework}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-400">Hosting / CDN:</span>
+                <span className="text-slate-400">Hosting / Edge CDN:</span>
                 <span className="font-semibold text-slate-200 text-right">{detectedStack.hosting}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-400">Data Layer:</span>
+                <span className="text-slate-400">Backend / Data Layer:</span>
                 <span className="font-semibold text-slate-200 text-right">{detectedStack.database}</span>
               </div>
               <div className="flex justify-between gap-2 pt-2 border-t border-slate-800/80">
-                <span className="text-slate-400">Scripts (Blocking / Total):</span>
+                <span className="text-slate-400">Render-Blocking Scripts:</span>
                 <span
                   className={`font-mono font-bold ${
                     detectedStack.blockingScriptsCount > 0 ? "text-amber-400" : "text-emerald-400"
                   }`}
                 >
-                  {detectedStack.blockingScriptsCount} / {detectedStack.scriptsCount}
+                  {detectedStack.blockingScriptsCount} of {detectedStack.scriptsCount}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-400">Legacy / Unsized Images:</span>
+                <span className="text-slate-400">Unoptimized Media:</span>
                 <span
                   className={`font-mono font-bold ${
                     detectedStack.unoptimizedImagesCount > 0 ? "text-amber-400" : "text-emerald-400"
                   }`}
                 >
-                  {detectedStack.unoptimizedImagesCount} / {detectedStack.totalImagesCount}
+                  {detectedStack.unoptimizedImagesCount} of {detectedStack.totalImagesCount} images
                 </span>
               </div>
             </div>
           </div>
 
-          {/* 2. Edge Security Headers */}
-          <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-              <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
-                {detectedStack.securityHeaders.securityScore >= 80 ? (
-                  <Lock className="w-4 h-4 text-emerald-400" />
-                ) : (
-                  <ShieldAlert className="w-4 h-4 text-amber-400" />
-                )}
-                <span>Security Headers Audit</span>
-              </div>
-              <span
-                className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
-                  detectedStack.securityHeaders.securityScore >= 80
-                    ? "bg-emerald-500/15 text-emerald-400"
-                    : "bg-amber-500/15 text-amber-400"
-                }`}
-              >
-                {detectedStack.securityHeaders.securityScore}/100
-              </span>
-            </div>
-
-            <div className="space-y-0.5">
-              <StatusPill ok={detectedStack.securityHeaders.hasHsts} label="HSTS (Strict-Transport-Security)" />
-              <StatusPill ok={detectedStack.securityHeaders.hasCsp} label="Content-Security-Policy (CSP)" />
-              <StatusPill ok={detectedStack.securityHeaders.hasXFrameOptions} label="X-Frame-Options" />
-              <StatusPill ok={detectedStack.securityHeaders.hasXContentTypeOptions} label="X-Content-Type-Options" />
-              <StatusPill ok={detectedStack.securityHeaders.hasReferrerPolicy} label="Referrer-Policy" />
-            </div>
-          </div>
-
-          {/* 3. SEO & AEO Telemetry */}
+          {/* Google Crawling & Technical Indexing */}
           <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
               <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
                 <Search className="w-4 h-4" />
-                <span>Technical SEO &amp; AEO</span>
+                <span>Google Crawling Audit</span>
               </div>
-              <span className="text-[10px] font-mono text-slate-400">
-                {detectedStack.seoAudit.schemaTypes.length} JSON-LD Entities
+              <span
+                className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
+                  googleCrawlAudit && googleCrawlAudit.crawlScore >= 80
+                    ? "bg-emerald-500/15 text-emerald-400"
+                    : "bg-amber-500/15 text-amber-400"
+                }`}
+              >
+                {googleCrawlAudit ? `${googleCrawlAudit.crawlScore}/100` : "Audit Active"}
               </span>
             </div>
 
             <div className="space-y-0.5">
               <StatusPill
-                ok={detectedStack.seoAudit.hasTitle}
-                label={`Title Tag (${detectedStack.seoAudit.titleLength} chars)`}
+                ok={googleCrawlAudit?.robotsTxtReachable ?? detectedStack.seoAudit.hasRobotsTxt}
+                label="/robots.txt Configuration"
               />
               <StatusPill
-                ok={detectedStack.seoAudit.hasMetaDescription}
-                label={`Meta Description (${detectedStack.seoAudit.metaDescriptionLength} chars)`}
+                ok={googleCrawlAudit?.sitemapXmlReachable ?? detectedStack.seoAudit.hasSitemapXml}
+                label="/sitemap.xml Reachable"
               />
-              <StatusPill ok={detectedStack.seoAudit.hasCanonical} label="Canonical Tag" />
-              <StatusPill ok={detectedStack.seoAudit.hasRobotsTxt} label="/robots.txt Reachable" />
-              <StatusPill ok={detectedStack.seoAudit.hasSitemapXml} label="/sitemap.xml Reachable" />
+              <StatusPill
+                ok={googleCrawlAudit?.hasCanonical ?? detectedStack.seoAudit.hasCanonical}
+                label="Canonical Link Tag"
+              />
+              <StatusPill
+                ok={googleCrawlAudit?.isIndexable ?? true}
+                label={`Indexable Status (HTTP ${googleCrawlAudit?.httpStatusCode || 200})`}
+              />
+            </div>
+            {googleCrawlAudit?.recommendations?.[0] && (
+              <p className="text-[11px] text-amber-300/90 pt-1 leading-relaxed border-t border-slate-800/80">
+                <strong className="text-amber-400">Crawl Tip:</strong> {googleCrawlAudit.recommendations[0]}
+              </p>
+            )}
+          </div>
+
+          {/* AI Reading Setups & AEO Readiness */}
+          <div className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div className="flex items-center gap-2 text-purple-400 font-bold text-sm">
+                <Bot className="w-4 h-4" />
+                <span>AI Reading Setups (AEO)</span>
+              </div>
+              <span
+                className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
+                  aiReadingAudit && aiReadingAudit.aiScore >= 75
+                    ? "bg-emerald-500/15 text-emerald-400"
+                    : "bg-purple-500/15 text-purple-300"
+                }`}
+              >
+                {aiReadingAudit ? `${aiReadingAudit.aiScore}/100` : "Active"}
+              </span>
             </div>
 
-            {detectedStack.seoAudit.schemaTypes.length > 0 && (
+            <div className="space-y-0.5">
+              <StatusPill
+                ok={aiReadingAudit?.hasStructuredEntityGraph ?? detectedStack.seoAudit.schemaTypes.length > 0}
+                label={`Schema.org Graph (${detectedStack.seoAudit.schemaTypes.length} Types)`}
+              />
+              <StatusPill
+                ok={aiReadingAudit?.llmsTxtReachable ?? false}
+                label="/llms.txt AI Context File"
+              />
+              <StatusPill
+                ok={aiReadingAudit?.allowsGptBot ?? true}
+                label="GPTBot / SearchGPT Permitted"
+              />
+              <StatusPill
+                ok={aiReadingAudit?.allowsPerplexityBot ?? true}
+                label="PerplexityBot Permitted"
+              />
+            </div>
+
+            {detectedStack.seoAudit.schemaTypes.length > 0 ? (
               <div className="flex flex-wrap gap-1 pt-1">
-                {detectedStack.seoAudit.schemaTypes.slice(0, 5).map((t) => (
+                {detectedStack.seoAudit.schemaTypes.slice(0, 4).map((t) => (
                   <span
                     key={t}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
+                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20"
                   >
                     {t}
                   </span>
                 ))}
               </div>
+            ) : (
+              <p className="text-[11px] text-purple-300/90 pt-1 leading-relaxed border-t border-slate-800/80">
+                <strong className="text-purple-400">AI Tip:</strong> Add JSON-LD entity graph to appear in SearchGPT &amp; Perplexity citations.
+              </p>
             )}
           </div>
         </div>
       )}
 
-      {/* Workflow Automation Leak Audit */}
+      {/* 2. Technology-Specific Optimization Playbook Card */}
+      {techPlaybook && (
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-[#0e172a] border border-sky-500/30 space-y-6 print-avoid-break">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-2 text-sky-400 text-xs font-mono font-semibold">
+                <Zap className="w-3.5 h-3.5" />
+                <span>TECHNOLOGY OPTIMIZATION BREAKDOWN &bull; {techPlaybook.technology.toUpperCase()}</span>
+              </div>
+              <h3 className="text-xl font-bold text-white">
+                How Much We Optimize Based on Your Technology
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Turnaround: {techPlaybook.turnaroundTimeline}</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Metrics Progression */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+              <span className="text-[10px] font-mono text-slate-400 block uppercase">Score Lift</span>
+              <div className="text-lg sm:text-xl font-black text-white mt-1">
+                <span className="text-rose-400">{techPlaybook.currentScoreEstimated}</span>
+                <span className="text-slate-500 mx-1.5">&rarr;</span>
+                <span className="text-emerald-400">{techPlaybook.optimizedScoreProjected}/100</span>
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+              <span className="text-[10px] font-mono text-slate-400 block uppercase">Projected LCP</span>
+              <div className="text-base sm:text-lg font-bold text-emerald-400 mt-1">
+                {techPlaybook.expectedLcpReduction}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+              <span className="text-[10px] font-mono text-slate-400 block uppercase">Projected TBT</span>
+              <div className="text-base sm:text-lg font-bold text-emerald-400 mt-1">
+                {techPlaybook.expectedTbtReduction}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+              <span className="text-[10px] font-mono text-slate-400 block uppercase">Edge TTFB</span>
+              <div className="text-base sm:text-lg font-bold text-emerald-400 mt-1">
+                {techPlaybook.expectedTtfbReduction}
+              </div>
+            </div>
+          </div>
+
+          {/* Key Tailored Actions */}
+          <div className="space-y-2.5">
+            <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block">
+              Tailored Optimization Blueprint for {techPlaybook.technology}:
+            </span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {techPlaybook.keyOptimizations.map((action, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-200"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">{action}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Seamless Guarantee Callout */}
+          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-emerald-300 font-bold block mb-0.5">
+                Dev Pattern Labs Engineering Guarantee:
+              </strong>
+              <span>{techPlaybook.seamlessGuarantee}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Workflow Automation Leak Audit */}
       {workflowAudit && workflowAudit.recommendedAutomations.length > 0 && (
         <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-slate-800 space-y-5 print-avoid-break">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 text-indigo-400 text-xs font-mono">
                 <Workflow className="w-3.5 h-3.5" />
-                <span>WORKFLOW AUTOMATION &amp; OPS LEAK AUDIT</span>
+                <span>WORKFLOW AUTOMATION &bull; OPERATIONAL LEAK AUDIT</span>
               </div>
               <h3 className="text-xl font-bold text-white">
-                Manual Leaks &amp; Autonomous Re-Engineering Opportunities
+                Identified Operational Bottlenecks &amp; Autonomous Solutions
               </h3>
             </div>
             <div className="flex items-center gap-3">
@@ -214,7 +328,7 @@ export function AuditDiagnosticsPanel({ audit }: { audit: ComparativeAuditResult
                   Estimated Recoverable ROI
                 </span>
                 <span className="text-sm font-black text-emerald-400">
-                  {workflowAudit.estimatedWeeklyHoursWasted} hrs/wk · {workflowAudit.estimatedAnnualSavingsUsd}
+                  {workflowAudit.estimatedWeeklyHoursWasted} hrs/wk &bull; {workflowAudit.estimatedAnnualSavingsUsd}
                 </span>
               </div>
             </div>
@@ -253,21 +367,20 @@ export function UnlockedArchitectureBlueprint({
   onSelectPlan,
 }: {
   audit: ComparativeAuditResult;
-  selectedPlan: "sprint" | "retainer";
-  onSelectPlan?: (plan: "sprint" | "retainer") => void;
+  selectedPlan: SelectedPlanType;
+  onSelectPlan?: (plan: SelectedPlanType) => void;
 }) {
   const [activeCodeTab, setActiveCodeTab] = useState<"db" | "api">("db");
   const [copiedCode, setCopiedCode] = useState(false);
 
   const blueprint = audit.architectureBlueprint;
-  const roadmap: RoadmapPhase[] =
-    selectedPlan === "retainer"
-      ? audit.roadmapPlan2?.length
-        ? audit.roadmapPlan2
-        : audit.roadmap14Day
-      : audit.roadmapPlan1?.length
-      ? audit.roadmapPlan1
-      : audit.roadmap14Day;
+
+  let roadmap: RoadmapPhase[] = audit.roadmapPlan1 || [];
+  if (selectedPlan === "rapid24_48h") {
+    roadmap = audit.roadmapRapid24_48h?.length ? audit.roadmapRapid24_48h : audit.roadmapPlan1;
+  } else if (selectedPlan === "retainer") {
+    roadmap = audit.roadmapPlan2?.length ? audit.roadmapPlan2 : audit.roadmapPlan1;
+  }
 
   const handleCopyCode = () => {
     if (!blueprint) return;
@@ -286,7 +399,7 @@ export function UnlockedArchitectureBlueprint({
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2 text-sky-400 text-xs font-mono">
                 <Database className="w-3.5 h-3.5" />
-                <span>CUSTOM ARCHITECTURE BLUEPRINT • NEXT.JS, DB &amp; API SCHEMAS</span>
+                <span>CUSTOM ARCHITECTURE BLUEPRINT &bull; NEXT.JS, DB &amp; API SCHEMAS</span>
               </div>
               <h4 className="text-lg font-bold text-white">
                 Tailored System Synthesis for {audit.domain}
@@ -362,7 +475,7 @@ export function UnlockedArchitectureBlueprint({
             </pre>
           </div>
 
-          {/* Print-only view renders both code snippets so exported PDF has full blueprint */}
+          {/* Print-only view */}
           <div className="print-only space-y-3">
             <pre className="p-3 rounded-lg border text-[10px] font-mono">
               <code>{blueprint.dbSchemaCode}</code>
@@ -394,14 +507,27 @@ export function UnlockedArchitectureBlueprint({
           <h4 className="text-base font-bold text-white flex items-center gap-2">
             <Clock className="w-4 h-4 text-emerald-400" />
             <span>
-              {selectedPlan === "sprint"
-                ? "Plan 1 (Simple Approach): 14-Day Focused Execution Roadmap"
-                : "Plan 2 (Detailed Approach): Full Re-Architecture & Retainer Roadmap"}
+              {selectedPlan === "rapid24_48h"
+                ? "24–48 Hours Rapid Optimization Sprint (Turbo Turnaround)"
+                : selectedPlan === "sprint"
+                ? "Plan 1: 14-Day Performance Sprint Roadmap"
+                : "Plan 2: Dedicated Tech Partner Retainer Roadmap"}
             </span>
           </h4>
 
-          {onSelectPlan ? (
-            <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs no-print">
+          {onSelectPlan && (
+            <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs no-print flex-wrap gap-1">
+              <button
+                type="button"
+                onClick={() => onSelectPlan("rapid24_48h")}
+                className={`px-3 py-1 rounded-lg font-medium transition ${
+                  selectedPlan === "rapid24_48h"
+                    ? "bg-amber-400 text-slate-950 font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                24–48h Rapid ($199)
+              </button>
               <button
                 type="button"
                 onClick={() => onSelectPlan("sprint")}
@@ -411,7 +537,7 @@ export function UnlockedArchitectureBlueprint({
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                Plan 1: 14-Day Sprint ($1,800)
+                14-Day Sprint ($599)
               </button>
               <button
                 type="button"
@@ -422,13 +548,9 @@ export function UnlockedArchitectureBlueprint({
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                Plan 2: Tech Partner ($2,500/mo)
+                Retainer ($999/mo)
               </button>
             </div>
-          ) : (
-            <span className="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-slate-300">
-              {selectedPlan === "sprint" ? "Simple Approach" : "Detailed Approach"}
-            </span>
           )}
         </div>
 

@@ -6,7 +6,7 @@ import {
   saveAuditToStore,
   saveLeadToStore,
 } from "@/lib/storage";
-import type { ComparativeAuditResult, LeadCapturePayload, LeadRecord } from "@/types/audit";
+import type { ComparativeAuditResult, LeadCapturePayload, LeadRecord, SelectedPlanType } from "@/types/audit";
 
 function buildShareUrl(request: Request, auditId: string, token?: string): string {
   const envOrigin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
@@ -49,11 +49,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const planKey: "sprint" | "retainer" = selectedPlan === "retainer" ? "retainer" : "sprint";
+    const planKey: SelectedPlanType =
+      selectedPlan === "retainer"
+        ? "retainer"
+        : selectedPlan === "rapid24_48h"
+        ? "rapid24_48h"
+        : "sprint";
     const planLabel =
-      planKey === "retainer"
-        ? "Plan 2: Dedicated Tech Partner (Monthly Retainer - Detailed Approach)"
-        : "Plan 1: 14-Day Performance Sprint (Simple Quick-Win Approach)";
+      planKey === "rapid24_48h"
+        ? "Plan 0: 24–48 Hours Rapid Optimization Sprint (Turbo Turnaround - $199 / ₹9,999)"
+        : planKey === "retainer"
+        ? "Plan 2: Dedicated Tech Partner (Monthly Retainer - $999/mo / ₹49,999/mo)"
+        : "Plan 1: 14-Day Performance Sprint (Sprint Approach - $599 / ₹29,999)";
 
     const resolvedAuditId =
       auditId ||

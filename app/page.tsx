@@ -33,12 +33,12 @@ import {
 import ScoreDial from "@/components/ScoreDial";
 import { BRAND_NAME, CALENDLY_URL } from "@/lib/site";
 import { WORKFLOW_LEAK_OPTIONS } from "@/lib/workflow-options";
-import type { ComparativeAuditResult } from "@/types/audit";
+import type { ComparativeAuditResult, SelectedPlanType } from "@/types/audit";
 
 export default function HomePage() {
   const [url, setUrl] = useState("");
   const [strategy, setStrategy] = useState<"desktop" | "mobile">("desktop");
-  const [stack, setStack] = useState("Next.js (Pages / App Router)");
+  const [stack, setStack] = useState("Next.js (App Router / Pages Router)");
   const [database, setDatabase] = useState("PostgreSQL / Supabase / Neon");
   const [painPoint, setPainPoint] = useState("performance");
   const [manualLeaks, setManualLeaks] = useState<string[]>(["lead-routing", "slow-queries"]);
@@ -47,8 +47,8 @@ export default function HomePage() {
   const [auditResult, setAuditResult] = useState<ComparativeAuditResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // 2-Plan Marketing selection & Lead capture state
-  const [selectedPlan, setSelectedPlan] = useState<"sprint" | "retainer">("sprint");
+  // 3-Plan Marketing selection & Lead capture state
+  const [selectedPlan, setSelectedPlan] = useState<SelectedPlanType>("rapid24_48h");
   const [leadForm, setLeadForm] = useState({ name: "", email: "", company: "" });
   const [isCapturing, setIsCapturing] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
@@ -61,11 +61,11 @@ export default function HomePage() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const scanSteps = [
-    "Measuring origin TTFB, /robots.txt, /sitemap.xml & security headers...",
-    "Inspecting DOM hydration, script bundles, and render-blocking tags...",
-    "Collecting Core Web Vitals (FCP, LCP, TBT, CLS) & Schema.org JSON-LD...",
+    "Measuring origin TTFB, Google Crawling (/robots.txt, /sitemap.xml) & security headers...",
+    "Inspecting DOM hydration & technology fingerprints (Next.js, Django, WordPress, Laravel, PHP, React)...",
+    "Collecting live Google PageSpeed telemetry & Schema.org JSON-LD AI Reading entity graphs...",
     "Mapping workflow automation leaks & database caching bottlenecks...",
-    "Compiling Custom Next.js + Drizzle Architecture & Plan 1 / Plan 2 Roadmaps...",
+    "Compiling Custom Architecture Blueprint & 24–48h Rapid / 14-Day Sprint Roadmaps...",
   ];
 
   const toggleLeak = (id: string) => {
@@ -199,10 +199,23 @@ export default function HomePage() {
   };
 
   return (
-    <div className="pt-24 pb-20">
-      {/* Background ambient light */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden no-print">
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-gradient-to-b from-sky-500/15 via-emerald-500/10 to-transparent blur-[130px] animate-pulse-glow" />
+    <div className="pt-24 pb-20 relative min-h-screen">
+      {/* Dark BG with DPLS Branding & Light Ambient Effects */}
+      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden no-print bg-[#030712]">
+        {/* Subtle dot matrix grid */}
+        <div className="absolute inset-0 bg-grid-pattern opacity-60" />
+
+        {/* Top-center radiant primary aura */}
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[1000px] h-[550px] bg-gradient-to-b from-sky-500/20 via-emerald-500/15 to-transparent blur-[140px] animate-pulse-glow" />
+
+        {/* Top-left electric cyan orb */}
+        <div className="absolute top-28 -left-40 w-[550px] h-[550px] rounded-full bg-sky-500/15 blur-[150px] animate-float-light" />
+
+        {/* Top-right vibrant emerald orb */}
+        <div className="absolute top-44 -right-40 w-[550px] h-[550px] rounded-full bg-emerald-500/15 blur-[150px] animate-float-light" style={{ animationDelay: "-5s" }} />
+
+        {/* Mid-section subtle violet/indigo backlight */}
+        <div className="absolute top-[850px] left-1/2 -translate-x-1/2 w-[850px] h-[400px] bg-indigo-500/10 blur-[160px]" />
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -239,27 +252,26 @@ export default function HomePage() {
           </h1>
 
           <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            Complete technical teardown, bottleneck diagnosis, and custom architecture roadmap for
-            your product or workflow.
+            Audit and optimize your platform for 99/100 Core Web Vitals, Google Crawling compliance, and AI Reading setups (SearchGPT &amp; Perplexity) in just 24–48 hours.
           </p>
 
           {/* 4 Value Checks */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto text-left text-xs sm:text-sm text-slate-300 pt-2">
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
               <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              <span>Full Tech &amp; UX Audit (CWV, SEO, Security Headers)</span>
+              <span>Google PageSpeed v5 Live Telemetry (FCP, LCP, TBT, CLS)</span>
             </div>
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
               <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              <span>Workflow Automation Audit mapping manual leaks</span>
+              <span>Google Crawling Seal (robots.txt, dynamic sitemap, canonicals)</span>
             </div>
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
               <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              <span>Custom Architecture Blueprint (Next.js, DB &amp; API schemas)</span>
+              <span>AI Reading &amp; AEO Setup (Schema JSON-LD graph &amp; /llms.txt)</span>
             </div>
             <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
               <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              <span>14-Day Sprint &amp; Partner Retainer Roadmaps</span>
+              <span>24–48h Rapid Sprint: Next.js, Django, WordPress &amp; Laravel</span>
             </div>
           </div>
         </section>
@@ -349,10 +361,14 @@ export default function HomePage() {
                   disabled={isScanning}
                   className="w-full bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:border-emerald-500 text-xs"
                 >
-                  <option value="Next.js (Pages / App Router)">Next.js (Pages / App Router)</option>
+                  <option value="Next.js (App Router / Pages Router)">Next.js (App Router / Pages Router)</option>
+                  <option value="WordPress / WooCommerce">WordPress / WooCommerce (Seamless 0-Breakage)</option>
+                  <option value="Python / Django Web App">Python / Django Web App</option>
+                  <option value="Laravel (PHP)">Laravel (PHP Framework)</option>
+                  <option value="PHP (Vanilla / Custom / Legacy)">PHP (Vanilla / Custom / Legacy)</option>
                   <option value="React SPA (Vite / CRA)">React SPA (Vite / CRA)</option>
-                  <option value="WordPress / WooCommerce">WordPress / WooCommerce</option>
-                  <option value="Shopify / Webflow / Custom">Shopify / Webflow / Custom</option>
+                  <option value="Custom HTML5 / CSS / Vanilla JS">Custom HTML5 / CSS / Vanilla JS</option>
+                  <option value="Shopify / Webflow / Headless CMS">Shopify / Webflow / Headless CMS</option>
                 </select>
               </div>
               <div>
@@ -789,20 +805,94 @@ export default function HomePage() {
                   <span>Next Step: Select Your Optimization Strategy</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                  Two Ways Dev Pattern Labs Can Re-Engineer Your System
+                  Three Ways Dev Pattern Labs Can Re-Engineer Your System
                 </h3>
                 <p className="text-slate-300 text-sm max-w-xl mx-auto">
-                  Select your preferred path below and enter your work email to unlock custom Drizzle
-                  DB schemas, Edge API patterns, downloadable PDF, and your step-by-step roadmap.
+                  Select your preferred path below and leave your email to unlock your complete comparative
+                  audit report, custom Drizzle DB schemas, Edge API patterns, and step-by-step roadmap.
                 </p>
               </div>
 
-              {/* 2-PLAN MARKETING CARDS */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch no-print">
+              {/* 3-PLAN MARKETING CARDS */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 max-w-6xl mx-auto items-stretch no-print">
+                {/* Plan 0: 24-48h Rapid Optimization Sprint */}
+                <div
+                  onClick={() => setSelectedPlan("rapid24_48h")}
+                  className={`cursor-pointer p-6 rounded-2xl border-2 transition relative flex flex-col justify-between ${
+                    selectedPlan === "rapid24_48h"
+                      ? "bg-slate-900 border-amber-400 shadow-xl shadow-amber-500/10 ring-1 ring-amber-400"
+                      : "bg-slate-950/70 border-slate-800 hover:border-slate-700 opacity-85"
+                  }`}
+                >
+                  <div className="absolute -top-3 right-5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 fill-slate-950" />
+                    <span>Turbo Turnaround</span>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        Plan 0 • Rapid Sprint
+                      </span>
+                      <span className="text-xs text-amber-300 font-mono font-bold">24–48 Hours</span>
+                    </div>
+
+                    <div>
+                      <h4 className="text-lg font-bold text-white">24–48h Rapid Optimization</h4>
+                      <p className="text-xs text-slate-400 mt-1">
+                        Fastest turnaround to crush Core Web Vitals, seal Google crawling, and configure AI reading setups.
+                      </p>
+                    </div>
+
+                    <div className="text-2xl font-black text-white">
+                      $199{" "}
+                      <span className="text-xs text-slate-400 font-normal">
+                        / ₹9,999 fixed
+                      </span>
+                    </div>
+
+                    <ul className="space-y-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                        <span>Sub-second LCP &amp; TBT purge (&lt; 35ms)</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                        <span>Google Crawling Seal (robots.txt &amp; sitemap)</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                        <span>AI Reading setup (Schema JSON-LD &amp; /llms.txt)</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+                        <span>Live Google PageSpeed 90–99+ verified handover</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="pt-5 mt-4 border-t border-slate-800/80">
+                    <span
+                      className={`text-xs font-semibold flex items-center gap-1.5 ${
+                        selectedPlan === "rapid24_48h" ? "text-amber-400" : "text-slate-400"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="plan"
+                        checked={selectedPlan === "rapid24_48h"}
+                        onChange={() => setSelectedPlan("rapid24_48h")}
+                        className="accent-amber-400"
+                      />
+                      <span>Select 24–48h Rapid ($199)</span>
+                    </span>
+                  </div>
+                </div>
+
                 {/* Plan 1: Simple Tactical Approach */}
                 <div
                   onClick={() => setSelectedPlan("sprint")}
-                  className={`cursor-pointer p-6 sm:p-7 rounded-2xl border-2 transition relative flex flex-col justify-between ${
+                  className={`cursor-pointer p-6 rounded-2xl border-2 transition relative flex flex-col justify-between ${
                     selectedPlan === "sprint"
                       ? "bg-slate-900 border-sky-400 shadow-xl shadow-sky-500/10 ring-1 ring-sky-400"
                       : "bg-slate-950/70 border-slate-800 hover:border-slate-700 opacity-85"
@@ -825,9 +915,9 @@ export default function HomePage() {
                     </div>
 
                     <div className="text-2xl font-black text-white">
-                      $1,800{" "}
+                      $599{" "}
                       <span className="text-xs text-slate-400 font-normal">
-                        / ₹85,000 one-time
+                        / ₹29,999 one-time
                       </span>
                     </div>
 
@@ -838,7 +928,7 @@ export default function HomePage() {
                       </li>
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
-                        <span>Security header &amp; Schema.org AEO quick-win hardening</span>
+                        <span>Security header &amp; Schema.org AEO hardening</span>
                       </li>
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
@@ -864,7 +954,7 @@ export default function HomePage() {
                         onChange={() => setSelectedPlan("sprint")}
                         className="accent-sky-400"
                       />
-                      <span>Select Plan 1 (14-Day Sprint)</span>
+                      <span>Select Plan 1 ($599 Sprint)</span>
                     </span>
                   </div>
                 </div>
@@ -872,7 +962,7 @@ export default function HomePage() {
                 {/* Plan 2: Detailed Strategic Approach */}
                 <div
                   onClick={() => setSelectedPlan("retainer")}
-                  className={`cursor-pointer p-6 sm:p-7 rounded-2xl border-2 transition relative flex flex-col justify-between ${
+                  className={`cursor-pointer p-6 rounded-2xl border-2 transition relative flex flex-col justify-between ${
                     selectedPlan === "retainer"
                       ? "bg-slate-900 border-emerald-400 shadow-xl shadow-emerald-500/10 ring-1 ring-emerald-400"
                       : "bg-slate-950/70 border-slate-800 hover:border-slate-700 opacity-85"
@@ -902,9 +992,9 @@ export default function HomePage() {
                     </div>
 
                     <div className="text-2xl font-black text-white">
-                      $2,500{" "}
+                      $999{" "}
                       <span className="text-xs text-slate-400 font-normal">
-                        / mo (or ₹1,20,000/mo)
+                        / mo (or ₹49,999/mo)
                       </span>
                     </div>
 
@@ -944,7 +1034,7 @@ export default function HomePage() {
                         onChange={() => setSelectedPlan("retainer")}
                         className="accent-emerald-400"
                       />
-                      <span>Select Plan 2 (Dedicated Partner)</span>
+                      <span>Select Plan 2 ($999/mo Partner)</span>
                     </span>
                   </div>
                 </div>
@@ -1000,8 +1090,10 @@ export default function HomePage() {
                       <>
                         <Unlock className="w-4 h-4 text-slate-950" />
                         <span>
-                          Email Report &amp; Unlock{" "}
-                          {selectedPlan === "sprint"
+                          Email Free Report &amp; Unlock{" "}
+                          {selectedPlan === "rapid24_48h"
+                            ? "24–48h Rapid Sprint"
+                            : selectedPlan === "sprint"
                             ? "Plan 1 (14-Day Sprint)"
                             : "Plan 2 (Detailed Partner)"}{" "}
                           Blueprint

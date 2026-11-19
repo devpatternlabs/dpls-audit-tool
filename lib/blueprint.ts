@@ -1,11 +1,15 @@
 import type {
+  AiReadingAudit,
   ArchitectureBlueprint,
   ArchitectureLayerComparison,
   BottleneckItem,
   CoreWebVitalsSummary,
   DetectedTechProfile,
+  GoogleCrawlAudit,
   LighthouseCategories,
   RoadmapPhase,
+  TechCategory,
+  TechOptimizationPlaybook,
   WorkflowAuditSummary,
   WorkflowRecommendation,
 } from "@/types/audit";
@@ -34,41 +38,117 @@ export function detectTechProfile(params: {
   profile: DetectedTechProfile;
   hasNextJs: boolean;
   hasGtmOrAnalytics: boolean;
+  techCategory: TechCategory;
 } {
   const { rawHtml, headers, robotsOk, sitemapOk, userStack, userDatabase } = params;
 
-  const poweredBy = headers.get("x-powered-by");
+  const poweredBy = headers.get("x-powered-by") || "";
   const server = headers.get("server") || "";
+  const cookieHeader = headers.get("set-cookie") || "";
 
   let framework = userStack || "Custom Web Application";
+  let techCategory: TechCategory = "Other";
   let cmsOrBuilder: string | null = null;
 
-  const hasNextJs =
+  const hasNextJs = Boolean(
     rawHtml.includes("/_next/") ||
     rawHtml.includes("__NEXT_DATA__") ||
-    /next\.js/i.test(poweredBy || "");
+    /next\.js/i.test(poweredBy) ||
+    /self\.__next_f/i.test(rawHtml) ||
+    (userStack && /next/i.test(userStack))
+  );
+
+  const hasWordPress = Boolean(
+    rawHtml.includes("/wp-content/") ||
+    rawHtml.includes("/wp-includes/") ||
+    rawHtml.includes("wp-json") ||
+    /<meta[^>]*name=["']generator["'][^>]*content=["']WordPress/i.test(rawHtml) ||
+    (userStack && /wordpress/i.test(userStack))
+  );
+
+  const hasDjango = Boolean(
+    rawHtml.includes("csrfmiddlewaretoken") ||
+    cookieHeader.includes("csrftoken") ||
+    cookieHeader.includes("django_") ||
+    /gunicorn|uvicorn|WSGIServer/i.test(server) ||
+    (userStack && /django/i.test(userStack))
+  );
+
+  const hasLaravel = Boolean(
+    cookieHeader.includes("laravel_session") ||
+    cookieHeader.includes("XSRF-TOKEN") ||
+    /name=["']csrf-token["']/i.test(rawHtml) ||
+    /wire:id|\/livewire\//i.test(rawHtml) ||
+    (userStack && /laravel/i.test(userStack))
+  );
+
+  const hasPhp = Boolean(
+    hasWordPress ||
+    hasLaravel ||
+    /PHPSESSID=/i.test(cookieHeader) ||
+    /php/i.test(poweredBy) ||
+    /\.php(\?|["']|$)/i.test(rawHtml) ||
+    (userStack && /php/i.test(userStack))
+  );
+
+  const hasReact = Boolean(
+    hasNextJs ||
+    ((/id=["'](root|app)["']/i.test(rawHtml) || rawHtml.includes("data-reactroot")) &&
+      (/type=["']module["']/i.test(rawHtml) || /react/i.test(rawHtml) || /@vite/i.test(rawHtml))) ||
+    (userStack && /react/i.test(userStack))
+  );
+
+  const hasShopify = Boolean(
+    rawHtml.includes("cdn.shopify.com") ||
+    rawHtml.includes("Shopify.theme") ||
+    (userStack && /shopify/i.test(userStack))
+  );
+
+  const hasWebflow = Boolean(
+    rawHtml.includes("data-wf-domain") ||
+    rawHtml.includes("website-files.com") ||
+    (userStack && /webflow/i.test(userStack))
+  );
 
   if (hasNextJs) {
-    framework = "Next.js (React)";
-  } else if (rawHtml.includes("__remixContext") || rawHtml.includes("remix-run")) {
-    framework = "Remix / React Router";
-  } else if (rawHtml.includes("/_nuxt/") || rawHtml.includes("__NUXT__")) {
-    framework = "Nuxt (Vue)";
-  } else if (rawHtml.includes("astro-island") || /content=["']Astro/i.test(rawHtml)) {
-    framework = "Astro";
-  } else if (rawHtml.includes("/wp-content/") || rawHtml.includes("/wp-includes/")) {
-    framework = "WordPress PHP Monolith";
+    framework = "Next.js (React Server Components)";
+    techCategory = "Next.js";
+  } else if (hasWordPress) {
+    framework = "WordPress PHP Platform (WooCommerce / CMS)";
+    techCategory = "WordPress";
     cmsOrBuilder = "WordPress";
-  } else if (rawHtml.includes("cdn.shopify.com") || rawHtml.includes("Shopify.theme")) {
+  } else if (hasDjango) {
+    framework = "Python / Django Web Application";
+    techCategory = "Django";
+  } else if (hasLaravel) {
+    framework = "Laravel PHP Application";
+    techCategory = "Laravel";
+  } else if (hasShopify) {
     framework = "Shopify Storefront";
+    techCategory = "Shopify";
     cmsOrBuilder = "Shopify";
-  } else if (rawHtml.includes("data-wf-domain") || rawHtml.includes("website-files.com")) {
+  } else if (hasWebflow) {
     framework = "Webflow";
+    techCategory = "Other";
     cmsOrBuilder = "Webflow";
-  } else if (/id=["'](root|app)["']/i.test(rawHtml) && /type=["']module["']/i.test(rawHtml)) {
+  } else if (hasReact) {
     framework = "Client-Side React / Vite SPA";
+    techCategory = "React";
+  } else if (hasPhp) {
+    framework = "PHP Web Application (Custom / Legacy)";
+    techCategory = "PHP";
+  } else if (userStack && /custom.*html|html.*js/i.test(userStack)) {
+    framework = "Custom HTML5 / CSS / Vanilla JS";
+    techCategory = "Custom HTML/JS";
+  } else if (rawHtml.length > 50 && !rawHtml.includes("<script") && !rawHtml.includes("_next")) {
+    framework = "Custom HTML5 / Static Markup";
+    techCategory = "Custom HTML/JS";
+  } else {
+    framework = userStack || "Custom Web Application";
+    techCategory = "Other";
   }
 
+  // Detect Hosting / CDN
   let hosting = "Origin Server";
   if (headers.get("x-vercel-id") || /vercel/i.test(server)) {
     hosting = "Vercel Edge Network";
@@ -82,6 +162,7 @@ export function detectTechProfile(params: {
     hosting = server;
   }
 
+  // Security Headers
   const hasHsts = Boolean(headers.get("strict-transport-security"));
   const hasCsp = Boolean(headers.get("content-security-policy"));
   const hasXFrameOptions = Boolean(headers.get("x-frame-options"));
@@ -96,6 +177,7 @@ export function detectTechProfile(params: {
   if (!hasReferrerPolicy) securityScore -= 10;
   if (poweredBy) securityScore -= 10;
 
+  // DOM Script & Image Diagnostics
   const scripts = rawHtml.match(/<script\b[^>]*>([\s\S]*?)<\/script>/gi) || [];
   let externalDeferredScripts = 0;
   let inlineScripts = 0;
@@ -118,6 +200,7 @@ export function detectTechProfile(params: {
     if (!isModern || !hasDims) unoptimizedImagesCount++;
   }
 
+  // SEO Elements
   const titleMatch = rawHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const titleText = titleMatch ? titleMatch[1].replace(/\s+/g, " ").trim() : "";
   const descMatch =
@@ -129,8 +212,11 @@ export function detectTechProfile(params: {
   const hasViewport = /<meta\b[^>]*name=["']viewport["'][^>]*>/i.test(rawHtml);
   const hasOpenGraph = /og:title|og:image/i.test(rawHtml);
 
+  // Schema.org JSON-LD Entities
   const schemaTypes: string[] = [];
-  const ldMatches = rawHtml.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi) || [];
+  const ldMatches =
+    rawHtml.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi) ||
+    [];
   for (const block of ldMatches) {
     const typeMatches = block.matchAll(/"@type"\s*:\s*"([^"]+)"/g);
     for (const m of typeMatches) {
@@ -148,6 +234,7 @@ export function detectTechProfile(params: {
   return {
     profile: {
       framework,
+      techCategory,
       hosting,
       database: userDatabase || "Undisclosed / Legacy Backend",
       cmsOrBuilder,
@@ -162,7 +249,7 @@ export function detectTechProfile(params: {
         hasXFrameOptions,
         hasXContentTypeOptions,
         hasReferrerPolicy,
-        exposedPoweredBy: poweredBy,
+        exposedPoweredBy: poweredBy || null,
         securityScore: Math.max(10, securityScore),
       },
       seoAudit: {
@@ -181,7 +268,294 @@ export function detectTechProfile(params: {
     },
     hasNextJs,
     hasGtmOrAnalytics,
+    techCategory,
   };
+}
+
+export function buildGoogleCrawlAudit(params: {
+  rawHtml: string;
+  headers: Headers;
+  statusCode: number;
+  robotsOk: boolean;
+  robotsTxtBody?: string;
+  sitemapOk: boolean;
+  domain: string;
+}): GoogleCrawlAudit {
+  const { rawHtml, headers, statusCode, robotsOk, robotsTxtBody, sitemapOk, domain } = params;
+
+  const canonicalMatch = rawHtml.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']*)["']/i);
+  const canonicalUrl = canonicalMatch ? canonicalMatch[1] : null;
+  const hasCanonical = Boolean(canonicalUrl);
+
+  const robotsMetaMatch = rawHtml.match(/<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']*)["']/i);
+  const xRobotsTag = headers.get("x-robots-tag") || "";
+  const robotsDirectives = `${robotsMetaMatch ? robotsMetaMatch[1] : ""} ${xRobotsTag}`.toLowerCase();
+  const isNoIndex = robotsDirectives.includes("noindex");
+  const isIndexable = statusCode >= 200 && statusCode < 400 && !isNoIndex;
+
+  let crawlScore = 100;
+  const recommendations: string[] = [];
+
+  if (!robotsOk) {
+    crawlScore -= 20;
+    recommendations.push("Deploy a standardized /robots.txt to guide Googlebot crawl budget.");
+  } else if (robotsTxtBody) {
+    if (/Disallow:\s*\/\s*$/m.test(robotsTxtBody)) {
+      crawlScore -= 45;
+      recommendations.push("CRITICAL: robots.txt contains 'Disallow: /' which blocks all search crawlers.");
+    }
+    if (!/sitemap:/i.test(robotsTxtBody)) {
+      crawlScore -= 10;
+      recommendations.push("Include 'Sitemap: https://" + domain + "/sitemap.xml' directive in robots.txt.");
+    }
+  }
+
+  if (!sitemapOk) {
+    crawlScore -= 25;
+    recommendations.push("Generate and submit dynamic /sitemap.xml to Google Search Console.");
+  }
+
+  if (!hasCanonical) {
+    crawlScore -= 15;
+    recommendations.push("Add self-referencing <link rel='canonical'> to prevent duplicate URL penalties.");
+  }
+
+  if (!isIndexable) {
+    crawlScore -= 40;
+    recommendations.push(`Crawl blocker detected: HTTP ${statusCode} or noindex directive active.`);
+  }
+
+  const status: "Optimized" | "Warning" | "Critical" =
+    crawlScore >= 85 ? "Optimized" : crawlScore >= 60 ? "Warning" : "Critical";
+
+  return {
+    status,
+    robotsTxtReachable: robotsOk,
+    robotsTxtDetails: robotsOk
+      ? robotsTxtBody && /Disallow:\s*\/\s*$/m.test(robotsTxtBody)
+        ? "Reachable, but blocks entire root (Disallow: /)"
+        : "Reachable & standard crawler directives configured"
+      : "Missing or unreachable (404/500)",
+    sitemapXmlReachable: sitemapOk,
+    sitemapXmlDetails: sitemapOk ? "Reachable & indexable XML format" : "Not found at /sitemap.xml",
+    hasCanonical,
+    canonicalUrl,
+    httpStatusCode: statusCode,
+    isIndexable,
+    crawlScore: Math.max(10, crawlScore),
+    recommendations:
+      recommendations.length > 0
+        ? recommendations
+        : ["Google crawling configuration is fully optimized with clean indexation directives."],
+  };
+}
+
+export function buildAiReadingAudit(params: {
+  rawHtml: string;
+  robotsTxtBody?: string;
+  schemaTypes: string[];
+  llmsTxtOk: boolean;
+}): AiReadingAudit {
+  const { rawHtml, robotsTxtBody, schemaTypes, llmsTxtOk } = params;
+
+  const h1Matches = rawHtml.match(/<h1\b[^>]*>/gi) || [];
+  const semanticHeadingStructure = h1Matches.length === 1;
+
+  const robots = robotsTxtBody || "";
+  const allowsGptBot = !/User-agent:\s*GPTBot[\s\S]*?Disallow:\s*\/\s*$/im.test(robots);
+  const allowsClaudeBot = !/User-agent:\s*ClaudeBot[\s\S]*?Disallow:\s*\/\s*$/im.test(robots);
+  const allowsPerplexityBot = !/User-agent:\s*PerplexityBot[\s\S]*?Disallow:\s*\/\s*$/im.test(robots);
+  const allowsGoogleExtended = !/User-agent:\s*Google-Extended[\s\S]*?Disallow:\s*\/\s*$/im.test(robots);
+
+  const hasStructuredEntityGraph = schemaTypes.length > 0;
+
+  let aiScore = 100;
+  const recommendations: string[] = [];
+
+  if (!hasStructuredEntityGraph) {
+    aiScore -= 30;
+    recommendations.push(
+      "Inject Schema.org JSON-LD (Organization, WebSite, FAQPage) for AI answer engines (Perplexity, SearchGPT, Gemini)."
+    );
+  }
+
+  if (!llmsTxtOk) {
+    aiScore -= 15;
+    recommendations.push(
+      "Deploy /llms.txt standard file to feed AI agents a clean, structured markdown context of your product/services."
+    );
+  }
+
+  if (!allowsGptBot || !allowsPerplexityBot) {
+    aiScore -= 20;
+    recommendations.push(
+      "AI bots (GPTBot/PerplexityBot) are restricted in robots.txt, preventing citations in generative search."
+    );
+  }
+
+  if (!semanticHeadingStructure) {
+    aiScore -= 15;
+    recommendations.push(
+      h1Matches.length === 0
+        ? "Add a clear single <h1> title tag to define primary entity hierarchy for LLM parsers."
+        : "Multiple <h1> tags detected; consolidate into one primary topic node with hierarchical <h2>/<h3>."
+    );
+  }
+
+  const status: "Ready" | "Partial" | "Missing" =
+    aiScore >= 80 ? "Ready" : aiScore >= 55 ? "Partial" : "Missing";
+
+  return {
+    status,
+    aiScore: Math.max(15, aiScore),
+    llmsTxtReachable: llmsTxtOk,
+    schemaTypes,
+    allowsGptBot,
+    allowsClaudeBot,
+    allowsPerplexityBot,
+    allowsGoogleExtended,
+    semanticHeadingStructure,
+    hasStructuredEntityGraph,
+    recommendations:
+      recommendations.length > 0
+        ? recommendations
+        : ["Fully primed for AI Answer Engine Optimization (AEO), SearchGPT, and Perplexity citation."],
+  };
+}
+
+export function buildTechOptimizationPlaybook(params: {
+  techCategory: TechCategory;
+  framework: string;
+  currentPerf: number;
+  cwv: CoreWebVitalsSummary;
+}): TechOptimizationPlaybook {
+  const { techCategory, framework, currentPerf, cwv } = params;
+
+  switch (techCategory) {
+    case "WordPress":
+      return {
+        technology: framework,
+        techCategory: "WordPress",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 96,
+        expectedLcpReduction: `${cwv.lcp} → 0.8s`,
+        expectedTbtReduction: `${cwv.tbt} → < 35ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 42ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "Seamless WordPress Caching: Redis Object Cache drops MySQL queries from 150+ to < 10 per request.",
+          "Selective Plugin Asset Unloading: Dequeue Contact Form 7, WooCommerce blocks & heavy sliders on non-shop pages.",
+          "Automated Media Pipeline: On-the-fly WebP/AVIF generation with responsive native <picture> tags.",
+          "FastCGI / Edge Microcaching: Global Cloudflare Edge Page Caching with instant cache purge on post update.",
+          "Zero Plugin Disruption: Complete safety guarantee for WooCommerce checkout, payments, and wp-admin.",
+        ],
+        seamlessGuarantee:
+          "100% Seamless WordPress Guarantee: No plugin breakage, no design shifts, no downtime. Your wp-admin and shop operate identically, just 3x–5x faster.",
+      };
+
+    case "Django":
+      return {
+        technology: framework,
+        techCategory: "Django",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 98,
+        expectedLcpReduction: `${cwv.lcp} → 0.7s`,
+        expectedTbtReduction: `${cwv.tbt} → < 25ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 38ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "Gunicorn/Uvicorn ASGI concurrency with uvloop worker classes for ultra-high throughput.",
+          "WhiteNoise + Global Edge CDN static asset compression (Brotli/Gzip) with immutable headers.",
+          "Django Template Fragment Caching ({% cache 3600 %}) backed by distributed Upstash Redis.",
+          "ORM N+1 Elimination: Enforce select_related() and prefetch_related() on core view queries.",
+          "Database Connection Pooling with PgBouncer to eliminate backend connection handshakes.",
+        ],
+        seamlessGuarantee:
+          "Seamless Python/Django Architecture: Zero template syntax rewrites. Pure performance tuning across ASGI, Redis, and Edge caching.",
+      };
+
+    case "Laravel":
+      return {
+        technology: framework,
+        techCategory: "Laravel",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 97,
+        expectedLcpReduction: `${cwv.lcp} → 0.7s`,
+        expectedTbtReduction: `${cwv.tbt} → < 30ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 35ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "Laravel Octane + Swoole / RoadRunner in-memory runtime (boot time drops to < 5ms).",
+          "Production Bytecode Cache: config:cache, route:cache, view:cache, event:cache.",
+          "Redis Tagged Model Cache with automated Eloquent observer invalidation.",
+          "Vite asset chunking with critical above-the-fold CSS inlining.",
+          "OPcache JIT enabled with 256MB memory buffer.",
+        ],
+        seamlessGuarantee:
+          "Native Laravel Velocity: Retains all Blade/Livewire/Inertia conventions while delivering sub-50ms TTFB globally.",
+      };
+
+    case "Next.js":
+      return {
+        technology: framework,
+        techCategory: "Next.js",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 99,
+        expectedLcpReduction: `${cwv.lcp} → 0.6s`,
+        expectedTbtReduction: `${cwv.tbt} → < 20ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 30ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "React 19 Server Components (RSC): Strip JavaScript from static shells to drop TBT to zero.",
+          "Streaming SSR with <Suspense> boundaries for instant Time to First Byte.",
+          "next/image AVIF transcoding with fetchpriority='high' hero preloading.",
+          "next/font Google font subsetting locking CLS permanently to 0.000.",
+          "Edge ISR (Incremental Static Regeneration) tagged cache revalidation via Upstash Redis.",
+        ],
+        seamlessGuarantee:
+          "Next.js 15 Peak Velocity: Engineered strictly to Vercel/Next.js core web vitals best practices.",
+      };
+
+    case "React":
+      return {
+        technology: framework,
+        techCategory: "React",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 96,
+        expectedLcpReduction: `${cwv.lcp} → 0.8s`,
+        expectedTbtReduction: `${cwv.tbt} → < 40ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 45ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "Granular route code-splitting with dynamic React.lazy() and Suspense fallback.",
+          "Static Pre-rendering (SSG) / Edge HTML caching to solve Googlebot and AI crawler indexing.",
+          "Vite roll-up bundle optimization & tree-shaking of heavy third-party vendor packages.",
+          "Web Worker offloading for analytics and client-side telemetry.",
+        ],
+        seamlessGuarantee:
+          "Zero-Regression React Modernization: Instant client interactions with server-rendered speed benefits.",
+      };
+
+    default:
+      return {
+        technology: framework,
+        techCategory: "Custom HTML/JS",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 99,
+        expectedLcpReduction: `${cwv.lcp} → 0.6s`,
+        expectedTbtReduction: `${cwv.tbt} → < 15ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 25ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "Brotli compression + Global Anycast Edge CDN caching for instantaneous 25ms TTFB.",
+          "Inline critical path CSS tokens and defer all non-critical JavaScript.",
+          "Native AVIF/WebP image formatting with explicit aspect ratios to eradicate CLS.",
+          "HTTP/2 & HTTP/3 multiplexing with font origin preconnect hints.",
+        ],
+        seamlessGuarantee:
+          "Ultra-Lean Static Architecture: Maximizes raw speed, security, and crawl efficiency.",
+      };
+  }
 }
 
 export function buildWorkflowAudit(
@@ -244,10 +618,16 @@ export function buildArchitectureComparison(
       benefit: "Sub-40ms edge reads with tagged ISR invalidation and pooled writes",
     },
     {
-      layer: "Scripts, Security & SEO",
+      layer: "Google Crawling & AI Reading (AEO)",
+      currentStack: `${detected.seoAudit.schemaTypes.length > 0 ? "Basic metadata" : "No Schema JSON-LD"} · Robots/Sitemap Basic`,
+      dplsEngineered: "Schema.org Knowledge Graph + /llms.txt Standard + GPTBot/ClaudeBot Crawler Passports",
+      benefit: "Ensures Googlebot zero-budget crawl waste and unlocks top AI citations in Perplexity & SearchGPT",
+    },
+    {
+      layer: "Scripts & Security Headers",
       currentStack: `${hasGtmOrAnalytics ? "Sync 3rd-party tags" : "Standard scripts"} · Security ${detected.securityHeaders.securityScore}/100`,
-      dplsEngineered: "Web Worker Tag Offloading + Strict CSP/HSTS + JSON-LD Entity Graph",
-      benefit: "Drops TBT < 35ms, closes header gaps, and boosts AI Search (AEO) indexing",
+      dplsEngineered: "Web Worker Tag Offloading + Strict CSP/HSTS Preload Headers",
+      benefit: "Drops TBT < 35ms, closes clickjacking/XSS gaps, and achieves 100/100 security grade",
     },
     {
       layer: "Workflow Automation",
@@ -266,22 +646,63 @@ export function buildRoadmaps(params: {
   bottlenecks: BottleneckItem[];
   workflowAudit: WorkflowAuditSummary;
   categories: LighthouseCategories;
-}): { roadmapPlan1: RoadmapPhase[]; roadmapPlan2: RoadmapPhase[] } {
+}): {
+  roadmapRapid24_48h: RoadmapPhase[];
+  roadmapPlan1: RoadmapPhase[];
+  roadmapPlan2: RoadmapPhase[];
+} {
   const { domain, detected, bottlenecks, workflowAudit, categories } = params;
   const topFix = bottlenecks[0]?.title || "Main-thread script & hydration bottlenecks";
   const topLeak = workflowAudit.recommendedAutomations[0]?.shortLabel || "Manual Lead Routing";
 
   const securityFixes: string[] = [];
-  if (!detected.securityHeaders.hasCsp) securityFixes.push("Strict Content-Security-Policy (CSP)");
-  if (!detected.securityHeaders.hasHsts) securityFixes.push("HSTS preload headers");
+  if (!detected.securityHeaders.hasCsp) securityFixes.push("Content-Security-Policy (CSP)");
+  if (!detected.securityHeaders.hasHsts) securityFixes.push("HSTS preload");
   if (!detected.seoAudit.hasSitemapXml || !detected.seoAudit.hasRobotsTxt) {
-    securityFixes.push("robots.txt + XML sitemap automation");
+    securityFixes.push("robots.txt & sitemap.xml");
   }
-  const securitySummary =
-    securityFixes.length > 0
-      ? `Harden edge headers (${securityFixes.join(", ")})`
-      : "Verify CSP nonces and automate Lighthouse CI regression guards";
 
+  // 1. Plan 0: 24–48h Rapid Optimization Sprint (Turbo Turnaround)
+  const roadmapRapid24_48h: RoadmapPhase[] = [
+    {
+      phase: "Hours 0–12: Core Web Vitals Triage & Asset Purge",
+      days: "Hours 0–12",
+      focus: `Instant speed recovery on ${domain}: Sub-second LCP & TBT purge`,
+      deliverables: [
+        detected.unoptimizedImagesCount > 0
+          ? `Transcode ${detected.unoptimizedImagesCount} legacy images to AVIF/WebP with explicit width/height tags`
+          : "Enforce fetchpriority='high' hero preload and inline above-the-fold critical CSS tokens",
+        detected.blockingScriptsCount > 0
+          ? `Defer or offload ${detected.blockingScriptsCount} render-blocking scripts to drop TBT below 35ms`
+          : "Eliminate main-thread script lag and configure font-display: swap to prevent layout shifts",
+        "Enable edge gzip/brotli asset compression and tune HTTP cache-control headers",
+      ],
+    },
+    {
+      phase: "Hours 13–24: Google Crawling & Technical Indexing Seal",
+      days: "Hours 13–24",
+      focus: "Eliminate crawl budget leaks & seal indexability",
+      deliverables: [
+        "Audit and standardize /robots.txt with verified Disallow directives & sitemap links",
+        "Generate and validate dynamic /sitemap.xml with correct priority & changefreq attributes",
+        "Implement self-referencing canonical tags across all viewports to prevent duplicate content flags",
+        "Audit redirect chains and eliminate 301/302 hops for Googlebot and mobile crawlers",
+      ],
+    },
+    {
+      phase: "Hours 25–48: AI Reading Setup & 95+ PageSpeed Verification",
+      days: "Hours 25–48",
+      focus: "AEO entity graph, LLM agent readiness & verified handover",
+      deliverables: [
+        "Inject Schema.org JSON-LD structured data (Organization, WebSite, FAQPage, Services) for AI search engines",
+        "Permit AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended) in robots.txt for AI search citation",
+        "Deploy /llms.txt standard file to feed AI assistants clean product context without noise",
+        "Run live Google PageSpeed Insights v5 verification to certify 90–99+ Performance score handover",
+      ],
+    },
+  ];
+
+  // 2. Plan 1: 14-Day Performance Sprint
   const roadmapPlan1: RoadmapPhase[] = [
     {
       phase: "Phase 1: Quick-Win Speed & TBT Purge",
@@ -294,11 +715,11 @@ export function buildRoadmaps(params: {
         detected.unoptimizedImagesCount > 0
           ? `Convert ${detected.unoptimizedImagesCount} legacy images to AVIF/WebP with explicit width/height`
           : "Enforce responsive srcset priority and font-display swap locking CLS to 0.000",
-        securitySummary,
+        `Harden edge security headers (${securityFixes.join(", ") || "Strict CSP & HSTS"})`,
       ],
     },
     {
-      phase: "Phase 2: Primary Workflow Leak Plugged",
+      phase: "Phase 2: Primary Workflow Leak Plugged & AEO Engine",
       days: "Days 5–10",
       focus: `Automate "${topLeak}" to reclaim ${workflowAudit.estimatedWeeklyHoursWasted}+ hrs/wk`,
       deliverables: [
@@ -306,8 +727,8 @@ export function buildRoadmaps(params: {
           "Wire type-safe form/webhook handlers directly to CRM & instant notification channels",
         "Deploy Upstash Redis rate-limiting + cached read endpoint for hot queries",
         detected.seoAudit.schemaTypes.length === 0
-          ? "Inject Schema.org JSON-LD (Organization, Service, FAQPage) for Google & AI Search"
-          : `Expand existing JSON-LD (${detected.seoAudit.schemaTypes.slice(0, 2).join(", ")}) for AEO`,
+          ? "Inject Schema.org JSON-LD (Organization, Service, FAQPage) and /llms.txt for Google & AI Search"
+          : `Expand existing JSON-LD (${detected.seoAudit.schemaTypes.slice(0, 2).join(", ")}) for AEO domination`,
       ],
     },
     {
@@ -322,11 +743,12 @@ export function buildRoadmaps(params: {
     },
   ];
 
+  // 3. Plan 2: Dedicated Tech Partner Retainer
   const roadmapPlan2: RoadmapPhase[] = [
     {
       phase: "Track A: Full Architecture & Database Refactor",
       days: "Weeks 1–2",
-      focus: `Migrate ${detected.framework} bottlenecks to Next.js 15 RSC + Typed DB Layer`,
+      focus: `Modernize ${detected.framework} bottlenecks to Next.js 15 RSC + Typed DB Layer`,
       deliverables: [
         `Replace slow/unpooled ${detected.database} calls with Drizzle ORM schema + indexed read views`,
         "Decompose bloated client bundles into zero-JS React Server Components + streaming Suspense",
@@ -356,7 +778,7 @@ export function buildRoadmaps(params: {
     },
   ];
 
-  return { roadmapPlan1, roadmapPlan2 };
+  return { roadmapRapid24_48h, roadmapPlan1, roadmapPlan2 };
 }
 
 export async function buildArchitectureBlueprint(params: {

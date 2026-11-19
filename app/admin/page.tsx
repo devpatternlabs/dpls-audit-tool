@@ -18,10 +18,13 @@ const STATUS_OPTIONS: LeadStatus[] = ["New", "Pitched", "Booked", "Closed"];
 
 function buildPitchScript(lead: LeadRecord): string {
   const firstName = lead.name.split(" ")[0] || "there";
-  if (lead.selectedPlan === "retainer") {
-    return `Hi ${firstName},\n\nThanks for running PatternAudit on ${lead.domain} (scored ${lead.currentScore}/100 vs our ${lead.dplsScore}/100 target). Looking at "${lead.topBottleneck}" and ~${lead.weeklyHoursWasted} hrs/week of manual workflow drag, Plan 2 (Dedicated Tech Partner Retainer - $2,500/mo or ₹1,20,000/mo) fits best.\n\nWe already drafted your starter Drizzle DB + Next.js Edge API schema here:\n${lead.shareUrl}\n\nOpen to a 15-min architecture walkthrough this week?`;
+  if (lead.selectedPlan === "rapid24_48h") {
+    return `Hi ${firstName},\n\nSaw you ran PatternAudit on ${lead.domain} (scored ${lead.currentScore}/100 vs our ${lead.dplsScore}/100 target). We can optimize your Core Web Vitals to 90–99+, seal Google crawling (robots/sitemap/canonicals), and configure your AI Reading & Schema JSON-LD setup in our 24–48 Hours Rapid Sprint ($199 / ₹9,999).\n\nHere is your full interactive blueprint:\n${lead.shareUrl}\n\nCan we kick this off today to deliver your optimized site within 24–48 hours?`;
   }
-  return `Hi ${firstName},\n\nSaw you ran PatternAudit on ${lead.domain} (current score ${lead.currentScore}/100). Your biggest quick win is resolving "${lead.topBottleneck}" and eliminating main-thread lag.\n\nIn our fixed 14-Day Sprint ($1,800 / ₹85,000), we ship this end-to-end and verify 95-99+ on Google PageSpeed before handover. Here is your full interactive report:\n${lead.shareUrl}\n\nWant me to walk through Day 1-14 deliverables on a quick 15-min call?`;
+  if (lead.selectedPlan === "retainer") {
+    return `Hi ${firstName},\n\nThanks for running PatternAudit on ${lead.domain} (scored ${lead.currentScore}/100 vs our ${lead.dplsScore}/100 target). Looking at "${lead.topBottleneck}" and ~${lead.weeklyHoursWasted} hrs/week of manual workflow drag, Plan 2 (Dedicated Tech Partner Retainer - $999/mo or ₹49,999/mo) fits best.\n\nWe already drafted your starter Drizzle DB + Next.js Edge API schema here:\n${lead.shareUrl}\n\nOpen to a 15-min architecture walkthrough this week?`;
+  }
+  return `Hi ${firstName},\n\nSaw you ran PatternAudit on ${lead.domain} (current score ${lead.currentScore}/100). Your biggest quick win is resolving "${lead.topBottleneck}" and eliminating main-thread lag.\n\nIn our fixed 14-Day Sprint ($599 / ₹29,999), we ship this end-to-end and verify 95-99+ on Google PageSpeed before handover. Here is your full interactive report:\n${lead.shareUrl}\n\nWant me to walk through Day 1-14 deliverables on a quick 15-min call?`;
 }
 
 export default function AdminLeadsPage() {
@@ -30,7 +33,7 @@ export default function AdminLeadsPage() {
   const [needsConfig, setNeedsConfig] = useState(false);
   const [leads, setLeads] = useState<LeadRecord[]>([]);
   const [storageMode, setStorageMode] = useState<string>("local-disk-memory");
-  const [planFilter, setPlanFilter] = useState<"all" | "sprint" | "retainer">("all");
+  const [planFilter, setPlanFilter] = useState<"all" | "rapid24_48h" | "sprint" | "retainer">("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -108,6 +111,7 @@ export default function AdminLeadsPage() {
     planFilter === "all" ? true : l.selectedPlan === planFilter
   );
 
+  const rapidCount = leads.filter((l) => l.selectedPlan === "rapid24_48h").length;
   const sprintCount = leads.filter((l) => l.selectedPlan === "sprint").length;
   const retainerCount = leads.filter((l) => l.selectedPlan === "retainer").length;
   const wonCount = leads.filter((l) => l.status === "Booked" || l.status === "Closed").length;
@@ -177,10 +181,14 @@ export default function AdminLeadsPage() {
         {authenticated && (
           <>
             {/* Summary Metrics */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
                 <span className="text-xs text-slate-400">Total Leads Captured</span>
                 <span className="block text-2xl font-black text-white mt-1">{leads.length}</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                <span className="text-xs text-slate-400">24–48h Rapid Sprint</span>
+                <span className="block text-2xl font-black text-amber-400 mt-1">{rapidCount}</span>
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
                 <span className="text-xs text-slate-400">Plan 1: 14-Day Sprint</span>
@@ -194,7 +202,7 @@ export default function AdminLeadsPage() {
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
                 <span className="text-xs text-slate-400">Booked / Closed</span>
-                <span className="block text-2xl font-black text-amber-400 mt-1">{wonCount}</span>
+                <span className="block text-2xl font-black text-emerald-300 mt-1">{wonCount}</span>
               </div>
             </div>
 
@@ -204,6 +212,7 @@ export default function AdminLeadsPage() {
                 {(
                   [
                     { id: "all", label: `All Leads (${leads.length})` },
+                    { id: "rapid24_48h", label: `24–48h Rapid (${rapidCount})` },
                     { id: "sprint", label: `Plan 1 Sprint (${sprintCount})` },
                     { id: "retainer", label: `Plan 2 Retainer (${retainerCount})` },
                   ] as const
@@ -250,14 +259,18 @@ export default function AdminLeadsPage() {
                           )}
                           <span
                             className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
-                              lead.selectedPlan === "retainer"
+                              lead.selectedPlan === "rapid24_48h"
+                                ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                                : lead.selectedPlan === "retainer"
                                 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                                 : "bg-sky-500/15 text-sky-300 border border-sky-500/30"
                             }`}
                           >
-                            {lead.selectedPlan === "retainer"
-                              ? "Plan 2: Tech Partner ($2,500/mo)"
-                              : "Plan 1: 14-Day Sprint ($1,800)"}
+                            {lead.selectedPlan === "rapid24_48h"
+                              ? "24–48h Rapid Sprint ($199)"
+                              : lead.selectedPlan === "retainer"
+                              ? "Plan 2: Tech Partner ($999/mo)"
+                              : "Plan 1: 14-Day Sprint ($599)"}
                           </span>
                           <span
                             className={`text-[10px] font-mono px-2 py-0.5 rounded ${

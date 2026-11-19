@@ -74,8 +74,61 @@ export interface SeoAuditCheck {
   schemaTypes: string[];
 }
 
+export interface GoogleCrawlAudit {
+  status: "Optimized" | "Warning" | "Critical";
+  robotsTxtReachable: boolean;
+  robotsTxtDetails: string;
+  sitemapXmlReachable: boolean;
+  sitemapXmlDetails: string;
+  hasCanonical: boolean;
+  canonicalUrl: string | null;
+  httpStatusCode: number;
+  isIndexable: boolean;
+  crawlScore: number; // 0-100
+  recommendations: string[];
+}
+
+export interface AiReadingAudit {
+  status: "Ready" | "Partial" | "Missing";
+  aiScore: number; // 0-100
+  llmsTxtReachable: boolean;
+  schemaTypes: string[];
+  allowsGptBot: boolean;
+  allowsClaudeBot: boolean;
+  allowsPerplexityBot: boolean;
+  allowsGoogleExtended: boolean;
+  semanticHeadingStructure: boolean;
+  hasStructuredEntityGraph: boolean;
+  recommendations: string[];
+}
+
+export type TechCategory =
+  | "Next.js"
+  | "WordPress"
+  | "Django"
+  | "Laravel"
+  | "PHP"
+  | "React"
+  | "Custom HTML/JS"
+  | "Shopify"
+  | "Other";
+
+export interface TechOptimizationPlaybook {
+  technology: string;
+  techCategory: TechCategory;
+  currentScoreEstimated: number;
+  optimizedScoreProjected: number;
+  expectedLcpReduction: string;
+  expectedTbtReduction: string;
+  expectedTtfbReduction: string;
+  turnaroundTimeline: "24-48 Hours" | "14 Days" | "Continuous Retainer";
+  keyOptimizations: string[];
+  seamlessGuarantee: string;
+}
+
 export interface DetectedTechProfile {
   framework: string;
+  techCategory?: TechCategory;
   hosting: string;
   database: string;
   cmsOrBuilder: string | null;
@@ -86,6 +139,9 @@ export interface DetectedTechProfile {
   htmlSizeKb: number;
   securityHeaders: SecurityHeadersCheck;
   seoAudit: SeoAuditCheck;
+  googleCrawlAudit?: GoogleCrawlAudit;
+  aiReadingAudit?: AiReadingAudit;
+  techPlaybook?: TechOptimizationPlaybook;
 }
 
 export interface WorkflowRecommendation {
@@ -112,6 +168,8 @@ export interface ArchitectureBlueprint {
   envVarsNeeded: string[];
 }
 
+export type SelectedPlanType = "rapid24_48h" | "sprint" | "retainer";
+
 export interface ComparativeAuditResult {
   id: string;
   url: string;
@@ -133,11 +191,15 @@ export interface ComparativeAuditResult {
     annualTimeSavedHours: string;
   };
   detectedStack: DetectedTechProfile;
+  googleCrawlAudit: GoogleCrawlAudit;
+  aiReadingAudit: AiReadingAudit;
+  techPlaybook: TechOptimizationPlaybook;
   workflowAudit: WorkflowAuditSummary;
   architectureBlueprint: ArchitectureBlueprint;
   metrics: ComparativeMetric[];
   bottlenecks: BottleneckItem[];
   architectureComparison: ArchitectureLayerComparison[];
+  roadmapRapid24_48h: RoadmapPhase[];
   roadmap14Day: RoadmapPhase[];
   roadmapPlan1: RoadmapPhase[];
   roadmapPlan2: RoadmapPhase[];
@@ -155,7 +217,7 @@ export interface LeadCapturePayload {
   currentScore?: number;
   dplsScore?: number;
   bottlenecks?: BottleneckItem[];
-  selectedPlan?: "sprint" | "retainer";
+  selectedPlan?: SelectedPlanType;
   manualLeaks?: string[];
   weeklyHoursWasted?: number;
   shareToken?: string;
@@ -173,7 +235,7 @@ export interface LeadRecord {
   auditId: string;
   currentScore: number;
   dplsScore: number;
-  selectedPlan: "sprint" | "retainer";
+  selectedPlan: SelectedPlanType;
   bottlenecksCount: number;
   topBottleneck: string;
   manualLeaks: string[];
