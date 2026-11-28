@@ -273,7 +273,7 @@ function ReportViewer() {
               />
               <p className="text-xs text-slate-400 max-w-xs text-center md:text-left">
                 {report.overallScoreCurrent >= 85
-                  ? "Strong base. Headroom exists to eliminate remaining TBT and achieve 99/100 peak velocity."
+                  ? `Strong base. Headroom exists to eliminate remaining TBT and achieve guaranteed ${report.overallScoreDpls}/100 peak velocity.`
                   : "Measurable bottlenecks detected in client hydration, bundle overhead, and response time."}
               </p>
             </div>
@@ -294,7 +294,7 @@ function ReportViewer() {
                 theme="success"
               />
               <p className="text-xs text-slate-400 max-w-xs text-center md:text-right">
-                Next.js 15 Server Components, global Edge Network caching, and zero manual leaks.
+                Guaranteed 90+ speed tailored to {report.detectedStack?.framework || "your stack"} with dedicated engineering support.
               </p>
             </div>
           </div>

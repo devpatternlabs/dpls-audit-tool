@@ -437,7 +437,7 @@ export function buildTechOptimizationPlaybook(params: {
         technology: framework,
         techCategory: "WordPress",
         currentScoreEstimated: currentPerf,
-        optimizedScoreProjected: 96,
+        optimizedScoreProjected: 92,
         expectedLcpReduction: `${cwv.lcp} → 0.8s`,
         expectedTbtReduction: `${cwv.tbt} → < 35ms`,
         expectedTtfbReduction: `${cwv.ttfb} → 42ms`,
@@ -450,7 +450,7 @@ export function buildTechOptimizationPlaybook(params: {
           "Zero Plugin Disruption: Complete safety guarantee for WooCommerce checkout, payments, and wp-admin.",
         ],
         seamlessGuarantee:
-          "100% Seamless WordPress Guarantee: No plugin breakage, no design shifts, no downtime. Your wp-admin and shop operate identically, just 3x–5x faster.",
+          "100% Seamless WordPress Guarantee: No plugin breakage, no design shifts, no downtime. Your wp-admin and shop operate identically, guaranteed 90+ Core Web Vitals.",
       };
 
     case "Django":
@@ -458,7 +458,7 @@ export function buildTechOptimizationPlaybook(params: {
         technology: framework,
         techCategory: "Django",
         currentScoreEstimated: currentPerf,
-        optimizedScoreProjected: 98,
+        optimizedScoreProjected: 95,
         expectedLcpReduction: `${cwv.lcp} → 0.7s`,
         expectedTbtReduction: `${cwv.tbt} → < 25ms`,
         expectedTtfbReduction: `${cwv.ttfb} → 38ms`,
@@ -471,7 +471,7 @@ export function buildTechOptimizationPlaybook(params: {
           "Database Connection Pooling with PgBouncer to eliminate backend connection handshakes.",
         ],
         seamlessGuarantee:
-          "Seamless Python/Django Architecture: Zero template syntax rewrites. Pure performance tuning across ASGI, Redis, and Edge caching.",
+          "Seamless Python/Django Architecture: Zero template syntax rewrites. Pure performance tuning across ASGI, Redis, and Edge caching for 95+ speed.",
       };
 
     case "Laravel":
@@ -479,7 +479,7 @@ export function buildTechOptimizationPlaybook(params: {
         technology: framework,
         techCategory: "Laravel",
         currentScoreEstimated: currentPerf,
-        optimizedScoreProjected: 97,
+        optimizedScoreProjected: 94,
         expectedLcpReduction: `${cwv.lcp} → 0.7s`,
         expectedTbtReduction: `${cwv.tbt} → < 30ms`,
         expectedTtfbReduction: `${cwv.ttfb} → 35ms`,
@@ -492,7 +492,7 @@ export function buildTechOptimizationPlaybook(params: {
           "OPcache JIT enabled with 256MB memory buffer.",
         ],
         seamlessGuarantee:
-          "Native Laravel Velocity: Retains all Blade/Livewire/Inertia conventions while delivering sub-50ms TTFB globally.",
+          "Native Laravel Velocity: Retains all Blade/Livewire/Inertia conventions while delivering 94+ PageSpeed and sub-50ms TTFB globally.",
       };
 
     case "Next.js":
@@ -500,7 +500,7 @@ export function buildTechOptimizationPlaybook(params: {
         technology: framework,
         techCategory: "Next.js",
         currentScoreEstimated: currentPerf,
-        optimizedScoreProjected: 99,
+        optimizedScoreProjected: 97,
         expectedLcpReduction: `${cwv.lcp} → 0.6s`,
         expectedTbtReduction: `${cwv.tbt} → < 20ms`,
         expectedTtfbReduction: `${cwv.ttfb} → 30ms`,
@@ -513,7 +513,7 @@ export function buildTechOptimizationPlaybook(params: {
           "Edge ISR (Incremental Static Regeneration) tagged cache revalidation via Upstash Redis.",
         ],
         seamlessGuarantee:
-          "Next.js 15 Peak Velocity: Engineered strictly to Vercel/Next.js core web vitals best practices.",
+          "Next.js 15 Peak Velocity: Engineered strictly to Vercel/Next.js core web vitals best practices, unlocking 97+ performance.",
       };
 
     case "React":
@@ -521,7 +521,7 @@ export function buildTechOptimizationPlaybook(params: {
         technology: framework,
         techCategory: "React",
         currentScoreEstimated: currentPerf,
-        optimizedScoreProjected: 96,
+        optimizedScoreProjected: 93,
         expectedLcpReduction: `${cwv.lcp} → 0.8s`,
         expectedTbtReduction: `${cwv.tbt} → < 40ms`,
         expectedTtfbReduction: `${cwv.ttfb} → 45ms`,
@@ -533,7 +533,27 @@ export function buildTechOptimizationPlaybook(params: {
           "Web Worker offloading for analytics and client-side telemetry.",
         ],
         seamlessGuarantee:
-          "Zero-Regression React Modernization: Instant client interactions with server-rendered speed benefits.",
+          "Zero-Regression React Modernization: Instant client interactions with server-rendered speed benefits, reaching 93+ speed.",
+      };
+
+    case "Shopify":
+      return {
+        technology: framework,
+        techCategory: "Shopify",
+        currentScoreEstimated: currentPerf,
+        optimizedScoreProjected: 91,
+        expectedLcpReduction: `${cwv.lcp} → 0.9s`,
+        expectedTbtReduction: `${cwv.tbt} → < 45ms`,
+        expectedTtfbReduction: `${cwv.ttfb} → 55ms`,
+        turnaroundTimeline: "24-48 Hours",
+        keyOptimizations: [
+          "Theme App Extension audit: purge abandoned tracking tags and unused app CSS/JS.",
+          "Native Shopify responsive <picture> picture tags with explicit width/height to eliminate CLS.",
+          "Defer non-critical third-party apps (reviews, live chat, currency switchers) until user interaction.",
+          "Minified Liquid asset bundles and critical CSS pre-inlining.",
+        ],
+        seamlessGuarantee:
+          "Safe E-Commerce Optimization: 100% preservation of checkout, cart, payment gateways, and app functionality with 90+ score.",
       };
 
     default:
@@ -541,7 +561,7 @@ export function buildTechOptimizationPlaybook(params: {
         technology: framework,
         techCategory: "Custom HTML/JS",
         currentScoreEstimated: currentPerf,
-        optimizedScoreProjected: 99,
+        optimizedScoreProjected: 98,
         expectedLcpReduction: `${cwv.lcp} → 0.6s`,
         expectedTbtReduction: `${cwv.tbt} → < 15ms`,
         expectedTtfbReduction: `${cwv.ttfb} → 25ms`,
@@ -553,7 +573,7 @@ export function buildTechOptimizationPlaybook(params: {
           "HTTP/2 & HTTP/3 multiplexing with font origin preconnect hints.",
         ],
         seamlessGuarantee:
-          "Ultra-Lean Static Architecture: Maximizes raw speed, security, and crawl efficiency.",
+          "Ultra-Lean Static Architecture: Maximizes raw speed, security, and crawl efficiency up to 98/100.",
       };
   }
 }
@@ -845,7 +865,7 @@ export async function POST(req: Request) {
     bottlenecks[0]?.title || "render & main-thread overhead"
   }. Moving static shells to React 19 Server Components, backing ${
     detected.database
-  } with Upstash Redis tag caching, and automating ${workflowAudit.estimatedWeeklyHoursWasted} hrs/week of manual workflows projects a 99/100 score and ${
+  } with Upstash Redis tag caching, and automating ${workflowAudit.estimatedWeeklyHoursWasted} hrs/week of manual workflows projects a 90+ performance score and ${
     workflowAudit.estimatedAnnualSavingsUsd
   } annual ops savings.`;
 

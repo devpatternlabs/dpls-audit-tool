@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     const {
       name,
       email,
+      phone,
       url,
       company,
       currentScore,
@@ -121,6 +122,7 @@ export async function POST(request: Request) {
       id: leadId,
       name: recipientName,
       email: email.trim(),
+      phone: phone?.trim() || undefined,
       company: company?.trim() || "N/A",
       url: url.trim(),
       domain,

@@ -211,6 +211,7 @@ export type LeadStatus = "New" | "Pitched" | "Booked" | "Closed";
 export interface LeadCapturePayload {
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   url: string;
   auditId?: string;
@@ -229,6 +230,7 @@ export interface LeadRecord {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   company: string;
   url: string;
   domain: string;

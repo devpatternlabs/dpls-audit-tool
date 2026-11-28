@@ -37,7 +37,7 @@ import type { ComparativeAuditResult, SelectedPlanType } from "@/types/audit";
 
 export default function HomePage() {
   const [url, setUrl] = useState("");
-  const [strategy, setStrategy] = useState<"desktop" | "mobile">("desktop");
+  const [strategy, setStrategy] = useState<"desktop" | "mobile">("mobile");
   const [stack, setStack] = useState("Next.js (App Router / Pages Router)");
   const [database, setDatabase] = useState("PostgreSQL / Supabase / Neon");
   const [painPoint, setPainPoint] = useState("performance");
@@ -49,7 +49,7 @@ export default function HomePage() {
 
   // 3-Plan Marketing selection & Lead capture state
   const [selectedPlan, setSelectedPlan] = useState<SelectedPlanType>("rapid24_48h");
-  const [leadForm, setLeadForm] = useState({ name: "", email: "", company: "" });
+  const [leadForm, setLeadForm] = useState({ name: "", email: "", phone: "", company: "" });
   const [isCapturing, setIsCapturing] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [leadUnlocked, setLeadUnlocked] = useState(false);
@@ -144,6 +144,7 @@ export default function HomePage() {
         body: JSON.stringify({
           name: leadForm.name,
           email: leadForm.email,
+          phone: leadForm.phone,
           company: leadForm.company,
           url: auditResult.url,
           auditId: auditResult.id,
@@ -252,7 +253,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            Audit and optimize your platform for 99/100 Core Web Vitals, Google Crawling compliance, and AI Reading setups (SearchGPT &amp; Perplexity) in just 24–48 hours.
+            Audit and optimize your platform for 90+ Core Web Vitals, Google Crawling compliance, and AI Reading setups (SearchGPT &amp; Perplexity) in just 24–48 hours.
           </p>
 
           {/* 4 Value Checks */}
@@ -597,7 +598,7 @@ export default function HomePage() {
                   />
                   <p className="text-xs text-slate-400 max-w-xs text-center md:text-left">
                     {auditResult.overallScoreCurrent >= 85
-                      ? "Strong web engineering foundation. High-impact headroom exists to unlock 99/100 peak velocity."
+                      ? `Solid web engineering foundation. High-impact headroom exists to reach guaranteed ${auditResult.overallScoreDpls}/100 peak velocity.`
                       : "Measurable drag detected in client hydration, bundle footprint, and origin server TTFB."}
                   </p>
                 </div>
@@ -618,7 +619,7 @@ export default function HomePage() {
                     theme="success"
                   />
                   <p className="text-xs text-slate-400 max-w-xs text-center md:text-right">
-                    Sub-second edge caching, Next.js 15 Server Components, and zero manual operational leaks.
+                    Guaranteed 90+ speed tailored to {auditResult.detectedStack.framework} with dedicated engineering support.
                   </p>
                 </div>
               </div>
@@ -663,7 +664,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20 self-start sm:self-auto">
-                  Target: 99/100 Core Web Vitals
+                  Target: {auditResult.overallScoreDpls}/100 (90+ Guaranteed)
                 </span>
               </div>
 
@@ -805,11 +806,11 @@ export default function HomePage() {
                   <span>Next Step: Select Your Optimization Strategy</span>
                 </div>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                  Three Ways Dev Pattern Labs Can Re-Engineer Your System
+                  Send Report to Your Email &amp; Transparent Optimization Pricing
                 </h3>
                 <p className="text-slate-300 text-sm max-w-xl mx-auto">
-                  Select your preferred path below and leave your email to unlock your complete comparative
-                  audit report, custom Drizzle DB schemas, Edge API patterns, and step-by-step roadmap.
+                  Select your preferred path below and leave your email to receive this complete comparative
+                  audit report, exact pricing breakdown, and step-by-step roadmap to achieve 90+ Core Web Vitals.
                 </p>
               </div>
 
@@ -866,7 +867,7 @@ export default function HomePage() {
                       </li>
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-                        <span>Live Google PageSpeed 90–99+ verified handover</span>
+                        <span>Live Google PageSpeed 90+ verified handover</span>
                       </li>
                     </ul>
                   </div>
@@ -936,7 +937,7 @@ export default function HomePage() {
                       </li>
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
-                        <span>Verified Google PageSpeed 95–99+ before handover</span>
+                        <span>Verified Google PageSpeed 90+ before handover</span>
                       </li>
                     </ul>
                   </div>
@@ -1042,70 +1043,100 @@ export default function HomePage() {
 
               {/* LEAD CAPTURE GATE */}
               {!leadUnlocked ? (
-                <form onSubmit={handleLeadSubmit} className="max-w-xl mx-auto space-y-4 pt-2 no-print">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      placeholder="Your Full Name"
-                      value={leadForm.name}
-                      onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
-                      required
-                      className="w-full px-4 py-3 bg-slate-950/80 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Company / Product Name"
-                      value={leadForm.company}
-                      onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
-                      className="w-full px-4 py-3 bg-slate-950/80 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                  <input
-                    type="email"
-                    placeholder="name@company.com (Where we send your complete report)"
-                    value={leadForm.email}
-                    onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
-                    required
-                    className="w-full px-4 py-3 bg-slate-950/80 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
-                  />
-
-                  {captureError && (
-                    <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-                      <span>{captureError}</span>
+                <div className="max-w-2xl mx-auto space-y-4 pt-2 no-print">
+                  {/* Selected Plan Pricing Callout */}
+                  <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-slate-400">Selected Optimization Plan:</span>
+                      <span className="font-bold text-white">
+                        {selectedPlan === "rapid24_48h"
+                          ? "Plan 0 • 24–48h Rapid Sprint"
+                          : selectedPlan === "sprint"
+                          ? "Plan 1 • 14-Day Performance Sprint"
+                          : "Plan 2 • Dedicated Engineering Retainer"}
+                      </span>
                     </div>
-                  )}
+                    <div className="font-mono font-bold text-emerald-400">
+                      {selectedPlan === "rapid24_48h"
+                        ? "$199 fixed (₹9,999) · 24–48h Handover"
+                        : selectedPlan === "sprint"
+                        ? "$599 fixed (₹29,999) · 14-Day Sprint"
+                        : "$999/mo (₹49,999/mo) · Dedicated Partner"}
+                    </div>
+                  </div>
 
-                  <button
-                    type="submit"
-                    disabled={isCapturing}
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-slate-950 font-bold text-sm hover:opacity-95 transition shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    {isCapturing ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
-                        <span>Dispatching Email &amp; Unlocking Blueprint...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Unlock className="w-4 h-4 text-slate-950" />
-                        <span>
-                          Email Free Report &amp; Unlock{" "}
-                          {selectedPlan === "rapid24_48h"
-                            ? "24–48h Rapid Sprint"
-                            : selectedPlan === "sprint"
-                            ? "Plan 1 (14-Day Sprint)"
-                            : "Plan 2 (Detailed Partner)"}{" "}
-                          Blueprint
-                        </span>
-                      </>
+                  <form onSubmit={handleLeadSubmit} className="space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Your Full Name *"
+                        value={leadForm.name}
+                        onChange={(e) => setLeadForm({ ...leadForm, name: e.target.value })}
+                        required
+                        className="w-full px-4 py-3 bg-slate-950/90 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition"
+                      />
+                      <input
+                        type="email"
+                        placeholder="Work Email (Where we send report) *"
+                        value={leadForm.email}
+                        onChange={(e) => setLeadForm({ ...leadForm, email: e.target.value })}
+                        required
+                        className="w-full px-4 py-3 bg-slate-950/90 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="tel"
+                        placeholder="WhatsApp / Phone (Optional - for rapid kickoff)"
+                        value={leadForm.phone}
+                        onChange={(e) => setLeadForm({ ...leadForm, phone: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-950/90 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Company / Website Name (Optional)"
+                        value={leadForm.company}
+                        onChange={(e) => setLeadForm({ ...leadForm, company: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-950/90 rounded-xl border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition"
+                      />
+                    </div>
+
+                    {captureError && (
+                      <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                        <span>{captureError}</span>
+                      </div>
                     )}
-                  </button>
 
-                  <p className="text-[11px] text-center text-slate-400 font-mono">
-                    Instant email delivery + downloadable PDF + custom Drizzle DB &amp; API schemas.
-                  </p>
-                </form>
+                    <button
+                      type="submit"
+                      disabled={isCapturing}
+                      className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-slate-950 font-bold text-sm hover:opacity-95 transition shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                    >
+                      {isCapturing ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                          <span>Dispatching Email &amp; Unlocking Blueprint...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Unlock className="w-4 h-4 text-slate-950" />
+                          <span>
+                            Send Free Comparative Report &amp; Pricing Breakdown to My Email
+                          </span>
+                        </>
+                      )}
+                    </button>
+
+                    <div className="flex items-center justify-center gap-4 text-[11px] text-slate-400 font-mono text-center pt-1">
+                      <span>✓ Instant PDF &amp; Email Delivery</span>
+                      <span>✓ Zero Spam Guarantee</span>
+                      <span>✓ 24–48h Handover</span>
+                    </div>
+                  </form>
+                </div>
               ) : (
                 <div className="max-w-3xl mx-auto p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-4 no-print">
                   <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">

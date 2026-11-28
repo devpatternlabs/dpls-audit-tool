@@ -291,6 +291,16 @@ export default function AdminLeadsPage() {
                             <Mail className="w-3.5 h-3.5" />
                             <span>{lead.email}</span>
                           </a>
+                          {lead.phone && (
+                            <a
+                              href={`https://wa.me/${lead.phone.replace(/[^0-9]/g, "")}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-emerald-400 hover:underline font-mono"
+                            >
+                              <span>WhatsApp: {lead.phone}</span>
+                            </a>
+                          )}
                           <span className="font-mono text-slate-400">
                             Site: <strong className="text-white">{lead.domain}</strong>
                           </span>

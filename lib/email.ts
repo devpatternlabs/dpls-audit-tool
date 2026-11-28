@@ -247,7 +247,7 @@ export async function sendAuditReportEmail(params: {
     process.env.RESEND_FROM_EMAIL ||
     `${SITE_NAME} by ${BRAND_NAME} <onboarding@resend.dev>`;
 
-  const subject = `[Comparative Audit] ${params.audit.domain}: ${params.audit.overallScoreCurrent}/100 -> 99/100 Blueprint Ready`;
+  const subject = `[Comparative Audit] ${params.audit.domain}: ${params.audit.overallScoreCurrent}/100 -> ${params.audit.overallScoreDpls}/100 Blueprint Ready`;
   const html = buildAuditEmailHtml(params);
 
   try {
