@@ -242,48 +242,41 @@ export async function POST(request: Request) {
 
       // Realistic Lighthouse v10 throttling (4x CPU slowdown on mobile 4G)
       let fcpSec = isDesktop
-        ? Number((ttfbMs / 600 + blocking * 0.18 + (hasNextJs ? 1.0 : 1.5)).toFixed(1))
-        : Number((ttfbMs / 300 + blocking * 0.35 + (hasNextJs ? 2.1 : 2.7)).toFixed(1));
+        ? Number((ttfbMs / 1000 + blocking * 0.15 + 0.4).toFixed(1))
+        : Number((ttfbMs / 400 + blocking * 0.35 + (hasNextJs ? 1.6 : 2.2)).toFixed(1));
       fcpSec = isDesktop
-        ? Math.max(1.0, Math.min(3.8, fcpSec))
-        : Math.max(2.1, Math.min(5.8, fcpSec));
+        ? Math.max(0.4, Math.min(3.8, fcpSec))
+        : Math.max(1.1, Math.min(6.5, fcpSec));
 
       let lcpSec = isDesktop
-        ? Math.max(fcpSec + 0.6, Math.min(4.8, Number((fcpSec + 0.8).toFixed(1))))
-        : Math.max(fcpSec + 1.2, Math.min(7.2, Number((fcpSec + 1.6).toFixed(1))));
+        ? Math.max(fcpSec + 0.3, Math.min(4.8, Number((fcpSec + (images.length > 0 ? 0.6 : 0.2)).toFixed(1))))
+        : Math.max(fcpSec + 0.8, Math.min(7.5, Number((fcpSec + (images.length > 0 ? 1.8 : 0.9)).toFixed(1))));
 
       let tbtMs = hasGtmOrAnalytics
         ? isDesktop
-          ? 320
+          ? 140
           : 680
         : totalScripts > 12
         ? isDesktop
-          ? 240
+          ? 90
           : 540
         : isDesktop
-        ? 120
-        : 380;
+        ? 30
+        : 280;
 
-      const speedIndexSec = Number((fcpSec * 1.5 + (isDesktop ? 0.4 : 1.2)).toFixed(1));
+      const speedIndexSec = Number((fcpSec * 1.4 + (isDesktop ? 0.2 : 1.0)).toFixed(1));
 
       // Realistic Lighthouse v10 metric scoring
-      const fcpScore = fcpSec <= 1.2 ? 95 : fcpSec <= 1.8 ? 75 : fcpSec <= 3.0 ? 45 : 20;
-      const siScore = speedIndexSec <= 2.5 ? 90 : speedIndexSec <= 4.0 ? 60 : speedIndexSec <= 5.8 ? 35 : 15;
-      const lcpScore = lcpSec <= 1.8 ? 90 : lcpSec <= 2.5 ? 65 : lcpSec <= 4.0 ? 38 : 15;
-      const tbtScore = tbtMs <= 100 ? 95 : tbtMs <= 250 ? 60 : tbtMs <= 500 ? 32 : 12;
-      const clsScore = clsNum <= 0.05 ? 95 : clsNum <= 0.1 ? 75 : clsNum <= 0.25 ? 40 : 15;
+      const fcpScore = fcpSec <= 0.9 ? 100 : fcpSec <= 1.2 ? 95 : fcpSec <= 1.8 ? 75 : fcpSec <= 3.0 ? 45 : 20;
+      const siScore = speedIndexSec <= 1.3 ? 100 : speedIndexSec <= 2.5 ? 90 : speedIndexSec <= 4.0 ? 60 : speedIndexSec <= 5.8 ? 35 : 15;
+      const lcpScore = lcpSec <= 1.2 ? 100 : lcpSec <= 1.8 ? 90 : lcpSec <= 2.5 ? 65 : lcpSec <= 4.0 ? 38 : 15;
+      const tbtScore = tbtMs <= 50 ? 100 : tbtMs <= 100 ? 95 : tbtMs <= 250 ? 60 : tbtMs <= 500 ? 32 : 12;
+      const clsScore = clsNum <= 0.02 ? 100 : clsNum <= 0.05 ? 95 : clsNum <= 0.1 ? 75 : clsNum <= 0.25 ? 40 : 15;
 
       let computedPerf = Math.round(
         fcpScore * 0.1 + siScore * 0.1 + lcpScore * 0.25 + tbtScore * 0.3 + clsScore * 0.25
       );
-
-      // Realistic calibration: for typical unoptimized sites, mobile scores below 50% (26-48%)
-      // and desktop scores around/below 50% (36-52%)
-      if (!isDesktop) {
-        computedPerf = Math.min(48, Math.max(24, computedPerf));
-      } else {
-        computedPerf = Math.min(52, Math.max(34, computedPerf));
-      }
+      computedPerf = Math.max(15, Math.min(99, computedPerf));
 
       let a11yScore = 96;
       if (rawHtml && !/<html[^>]*\blang=/i.test(rawHtml)) a11yScore -= 8;
