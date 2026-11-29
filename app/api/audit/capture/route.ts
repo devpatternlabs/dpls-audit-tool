@@ -112,6 +112,8 @@ export async function POST(request: Request) {
         selectedPlan: planKey,
         audit: hydratedAudit,
         shareUrl,
+        phone: phone?.trim(),
+        company: company?.trim(),
       });
     }
 

@@ -20,6 +20,7 @@ import {
   AuditSourceBanner,
   UnlockedArchitectureBlueprint,
 } from "@/components/BlueprintReportSections";
+import { PageSpeedResultsView } from "@/components/PageSpeedResultsView";
 import ScoreDial from "@/components/ScoreDial";
 import { BRAND_NAME, CALENDLY_URL, WHATSAPP_URL } from "@/lib/site";
 import type { ComparativeAuditResult, SelectedPlanType } from "@/types/audit";
@@ -156,176 +157,12 @@ function ReportViewer() {
 
         <AuditSourceBanner audit={report} />
 
-        {/* 1. LIGHTHOUSE 4-CATEGORY SCORES */}
-        {report.categories && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5 print-avoid-break">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <Gauge className="w-4 h-4 text-blue-600" />
-                <span className="text-sm font-bold text-slate-900">
-                  {report.auditSource === "google-psi"
-                    ? "Google Lighthouse Verified Scores"
-                    : "Lighthouse & Core Web Vitals Inspection"}
-                </span>
-              </div>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
-                {report.strategy ? report.strategy.toUpperCase() : "DESKTOP"}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                <span
-                  className={`text-3xl font-black ${
-                    report.categories.performance >= 90
-                      ? "text-emerald-600"
-                      : report.categories.performance >= 80
-                      ? "text-amber-600"
-                      : "text-rose-600"
-                  }`}
-                >
-                  {report.categories.performance}
-                </span>
-                <span className="block text-xs font-semibold text-slate-700">Performance</span>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                <span
-                  className={`text-3xl font-black ${
-                    report.categories.accessibility >= 90 ? "text-emerald-600" : "text-amber-600"
-                  }`}
-                >
-                  {report.categories.accessibility}
-                </span>
-                <span className="block text-xs font-semibold text-slate-700">Accessibility</span>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                <span
-                  className={`text-3xl font-black ${
-                    report.categories.bestPractices >= 90 ? "text-emerald-600" : "text-amber-600"
-                  }`}
-                >
-                  {report.categories.bestPractices}
-                </span>
-                <span className="block text-xs font-semibold text-slate-700">Best Practices</span>
-              </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                <span
-                  className={`text-3xl font-black ${
-                    report.categories.seo >= 90 ? "text-emerald-600" : "text-amber-600"
-                  }`}
-                >
-                  {report.categories.seo}
-                </span>
-                <span className="block text-xs font-semibold text-slate-700">SEO &amp; AEO</span>
-              </div>
-            </div>
-
-            {report.coreWebVitals && (
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-3 border-t border-slate-100 text-center text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">FCP</span>
-                  <span className="text-emerald-600 font-bold">{report.coreWebVitals.fcp}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">LCP</span>
-                  <span className="text-emerald-600 font-bold">{report.coreWebVitals.lcp}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">TBT</span>
-                  <span
-                    className={`${
-                      parseInt(report.coreWebVitals.tbt, 10) > 200
-                        ? "text-amber-600"
-                        : "text-emerald-600"
-                    } font-bold`}
-                  >
-                    {report.coreWebVitals.tbt}
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">CLS</span>
-                  <span className="text-emerald-600 font-bold">{report.coreWebVitals.cls}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Speed Index</span>
-                  <span className="text-slate-800 font-bold">
-                    {report.coreWebVitals.speedIndex}
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Server TTFB</span>
-                  <span className="text-blue-600 font-bold">{report.coreWebVitals.ttfb}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 2. COMPARISON DIAL BANNER */}
-        <div className="p-6 sm:p-10 rounded-3xl bg-white border border-slate-200 shadow-md relative overflow-hidden print-avoid-break">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left space-y-3">
-              <ScoreDial
-                score={report.overallScoreCurrent}
-                label="Current Measured State"
-                grade={report.gradeCurrent}
-                theme={report.overallScoreCurrent >= 85 ? "success" : "danger"}
-              />
-              <p className="text-xs text-slate-600 max-w-xs text-center md:text-left">
-                {report.overallScoreCurrent >= 85
-                  ? `Strong base. Headroom exists to eliminate remaining TBT and achieve guaranteed ${report.overallScoreDpls}/100 peak velocity.`
-                  : "Measurable bottlenecks detected in client hydration, bundle overhead, and response time."}
-              </p>
-            </div>
-
-            <div className="flex flex-col items-center justify-center px-6 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700">
-              <ArrowRight className="w-6 h-6 text-blue-600 hidden md:block" />
-              <span className="text-[10px] font-mono uppercase text-blue-700 tracking-wider font-bold">
-                Re-Engineered By
-              </span>
-              <span className="text-xs font-bold text-slate-900">{BRAND_NAME}</span>
-            </div>
-
-            <div className="flex-1 flex flex-col items-center md:items-end text-center md:text-right space-y-3">
-              <ScoreDial
-                score={report.overallScoreDpls}
-                label="DPLS Engineered Target"
-                grade={report.gradeDpls}
-                theme="success"
-              />
-              <p className="text-xs text-slate-600 max-w-xs text-center md:text-right">
-                Guaranteed 90+ speed tailored to {report.detectedStack?.framework || "your stack"} with dedicated engineering support.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t border-slate-100">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-              <span className="block text-2xl font-black text-emerald-600">
-                {report.businessImpact.conversionLift}
-              </span>
-              <span className="text-xs text-slate-600 font-medium">Estimated Conversion Lift</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-              <span className="block text-2xl font-black text-blue-600">
-                {report.businessImpact.pageSpeedMultiplier}
-              </span>
-              <span className="text-xs text-slate-600 font-medium">Speed Multiplier</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-              <span className="block text-2xl font-black text-teal-600">
-                {report.businessImpact.bounceRateReduction}
-              </span>
-              <span className="text-xs text-slate-600 font-medium">Bounce Rate Reduction</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-              <span className="block text-2xl font-black text-indigo-600">
-                {report.businessImpact.annualTimeSavedHours}
-              </span>
-              <span className="text-xs text-slate-600 font-medium">Manual Hours Saved</span>
-            </div>
-          </div>
-        </div>
+        {/* 1. GOOGLE PAGESPEED INSIGHTS RESULTS & CONDITIONAL <=50 DPLS POPUP */}
+        <PageSpeedResultsView
+          audit={report}
+          selectedPlan={selectedPlan}
+          onSelectPlan={setSelectedPlan}
+        />
 
         {/* 3. SIDE-BY-SIDE METRICS */}
         <div className="space-y-4">

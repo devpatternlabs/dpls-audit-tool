@@ -233,6 +233,8 @@ export async function sendAuditReportEmail(params: {
   selectedPlan: SelectedPlanType;
   audit: ComparativeAuditResult;
   shareUrl: string;
+  phone?: string;
+  company?: string;
 }): Promise<{ sent: boolean; provider: string; error?: string; messageId?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -277,27 +279,40 @@ export async function sendAuditReportEmail(params: {
       };
     }
 
-    if (process.env.SALES_NOTIFY_EMAIL) {
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from,
-          to: [process.env.SALES_NOTIFY_EMAIL],
-          subject: `New Audit Lead (${params.selectedPlan.toUpperCase()}): ${params.audit.domain} (${params.audit.overallScoreCurrent}/100)`,
-          html: `<p><strong>Lead:</strong> ${escapeHtml(params.recipientName)} (${escapeHtml(
-            params.to
-          )})</p><p><strong>URL:</strong> ${escapeHtml(
-            params.audit.url
-          )}</p><p><strong>Plan:</strong> ${escapeHtml(
-            params.selectedPlan
-          )}</p><p><a href="${escapeHtml(params.shareUrl)}">Open Full Report</a></p>`,
-        }),
-      }).catch(() => {});
-    }
+    // Always notify devpatternlabs@gmail.com of the new lead
+    const salesEmail = process.env.SALES_NOTIFY_EMAIL || "devpatternlabs@gmail.com";
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [salesEmail],
+        subject: `🔥 New Audit Lead (Score: ${params.audit.overallScoreCurrent}/100): ${params.audit.domain} - ${params.selectedPlan.toUpperCase()}`,
+        html: `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+            <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #0284c7; letter-spacing: 0.05em;">Dev Pattern Labs Lead Alert</div>
+            <h2 style="color: #0f172a; margin: 4px 0 16px; font-size: 20px;">New Audit Lead Captured (&le; 50% Performance)</h2>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b; width: 140px;"><strong>Client Name:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a; font-weight: 600;">${escapeHtml(params.recipientName)}</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>Work Email:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0284c7;"><a href="mailto:${escapeHtml(params.to)}">${escapeHtml(params.to)}</a></td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>WhatsApp / Phone:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;">${escapeHtml(params.phone || "Not provided")}</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>Company / Brand:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;">${escapeHtml(params.company || "N/A")}</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>Website URL:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0284c7;"><a href="${escapeHtml(params.audit.url)}">${escapeHtml(params.audit.url)}</a></td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>Current PSI Score:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #e11d48; font-weight: bold;">${params.audit.overallScoreCurrent}/100</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>DPLS Target Score:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #059669; font-weight: bold;">${params.audit.overallScoreDpls}/100 (90+ Guaranteed)</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>Detected Platform:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a;">${escapeHtml(params.audit.detectedStack?.framework || "Custom")}</td></tr>
+              <tr><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #64748b;"><strong>Selected Sprint:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #f1f5f9; color: #0f172a; font-weight: 600;">${escapeHtml(params.selectedPlan.toUpperCase())}</td></tr>
+            </table>
+            <div style="margin-top: 20px;">
+              <a href="${escapeHtml(params.shareUrl)}" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px;">Open Full Interactive Audit Report &rarr;</a>
+            </div>
+          </div>
+        `,
+      }),
+    }).catch((err) => console.error("[Resend] Failed to notify devpatternlabs@gmail.com:", err));
 
     return {
       sent: true,

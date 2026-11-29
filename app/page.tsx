@@ -41,6 +41,7 @@ import {
   AuditSourceBanner,
   UnlockedArchitectureBlueprint,
 } from "@/components/BlueprintReportSections";
+import { PageSpeedResultsView } from "@/components/PageSpeedResultsView";
 import ScoreDial from "@/components/ScoreDial";
 import { BRAND_NAME, CALENDLY_URL, WHATSAPP_URL } from "@/lib/site";
 import { WORKFLOW_LEAK_OPTIONS } from "@/lib/workflow-options";
@@ -876,289 +877,23 @@ export default function HomePage() {
         )}
 
         {/* ==============================================================
-            COMPARATIVE AUDIT DASHBOARD RESULTS (WHEN AUDIT IS LOADED)
+            EXACT GOOGLE PAGESPEED INSIGHTS RESULTS & DPLS <=50 POPUP
             ============================================================== */}
         {auditResult && !isScanning && (
           <div className="mt-14 space-y-10">
             <AuditSourceBanner audit={auditResult} />
 
-            {/* 1. LIGHTHOUSE 4-CATEGORY SCORES */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5 print-avoid-break">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <Gauge className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-bold text-slate-900">
-                    {auditResult.auditSource === "google-psi"
-                      ? "Google Lighthouse Verified Scores"
-                      : "Lighthouse & Core Web Vitals Inspection"}
-                  </span>
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
-                    {auditResult.strategy.toUpperCase()}
-                  </span>
-                </div>
-                <span className="text-xs text-slate-500">
-                  Target: <strong className="text-slate-800">{auditResult.domain}</strong>
-                </span>
-              </div>
+            {/* Google PageSpeed Insights Visual Teardown & Conditional DPLS <=50 Popup */}
+            <PageSpeedResultsView
+              audit={auditResult}
+              selectedPlan={selectedPlan}
+              onSelectPlan={setSelectedPlan}
+            />
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                  <span
-                    className={`text-3xl font-black ${
-                      auditResult.categories.performance >= 90
-                        ? "text-emerald-600"
-                        : auditResult.categories.performance >= 80
-                        ? "text-amber-600"
-                        : "text-rose-600"
-                    }`}
-                  >
-                    {auditResult.categories.performance}
-                  </span>
-                  <span className="block text-xs font-semibold text-slate-700">Performance</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                  <span
-                    className={`text-3xl font-black ${
-                      auditResult.categories.accessibility >= 90
-                        ? "text-emerald-600"
-                        : "text-amber-600"
-                    }`}
-                  >
-                    {auditResult.categories.accessibility}
-                  </span>
-                  <span className="block text-xs font-semibold text-slate-700">Accessibility</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                  <span
-                    className={`text-3xl font-black ${
-                      auditResult.categories.bestPractices >= 90
-                        ? "text-emerald-600"
-                        : "text-amber-600"
-                    }`}
-                  >
-                    {auditResult.categories.bestPractices}
-                  </span>
-                  <span className="block text-xs font-semibold text-slate-700">Best Practices</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-                  <span
-                    className={`text-3xl font-black ${
-                      auditResult.categories.seo >= 90 ? "text-emerald-600" : "text-amber-600"
-                    }`}
-                  >
-                    {auditResult.categories.seo}
-                  </span>
-                  <span className="block text-xs font-semibold text-slate-700">SEO &amp; AEO</span>
-                </div>
-              </div>
-
-              {/* Core Web Vitals Real Metrics Strip */}
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 pt-3 border-t border-slate-100 text-center text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">FCP</span>
-                  <span className="text-emerald-600 font-bold">{auditResult.coreWebVitals.fcp}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">LCP</span>
-                  <span className="text-emerald-600 font-bold">{auditResult.coreWebVitals.lcp}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">TBT</span>
-                  <span
-                    className={`${
-                      parseInt(auditResult.coreWebVitals.tbt, 10) > 200
-                        ? "text-amber-600"
-                        : "text-emerald-600"
-                    } font-bold`}
-                  >
-                    {auditResult.coreWebVitals.tbt}
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">CLS</span>
-                  <span className="text-emerald-600 font-bold">{auditResult.coreWebVitals.cls}</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Speed Index</span>
-                  <span className="text-slate-800 font-bold">
-                    {auditResult.coreWebVitals.speedIndex}
-                  </span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-500 block font-semibold">Server TTFB</span>
-                  <span className="text-blue-600 font-bold">{auditResult.coreWebVitals.ttfb}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. OVERALL COMPARISON DIAL BANNER */}
-            <div className="p-6 sm:p-10 rounded-3xl bg-white border border-slate-200 shadow-md relative overflow-hidden print-avoid-break">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-                <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left space-y-3">
-                  <ScoreDial
-                    score={auditResult.overallScoreCurrent}
-                    label="Current Measured State"
-                    grade={auditResult.gradeCurrent}
-                    theme={auditResult.overallScoreCurrent >= 85 ? "success" : "danger"}
-                  />
-                  <p className="text-xs text-slate-600 max-w-xs text-center md:text-left">
-                    {auditResult.overallScoreCurrent >= 85
-                      ? `Solid web engineering foundation. High-impact headroom exists to reach guaranteed ${auditResult.overallScoreDpls}/100 peak velocity.`
-                      : "Measurable drag detected in client hydration, bundle footprint, and origin server TTFB."}
-                  </p>
-                </div>
-
-                <div className="flex flex-col items-center justify-center px-6 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-700">
-                  <ArrowRight className="w-6 h-6 text-blue-600 hidden md:block" />
-                  <span className="text-[10px] font-mono uppercase text-blue-700 tracking-wider font-bold">
-                    Re-Engineered By
-                  </span>
-                  <span className="text-xs font-bold text-slate-900">{BRAND_NAME}</span>
-                </div>
-
-                <div className="flex-1 flex flex-col items-center md:items-end text-center md:text-right space-y-3">
-                  <ScoreDial
-                    score={auditResult.overallScoreDpls}
-                    label="DPLS Engineered Target"
-                    grade={auditResult.gradeDpls}
-                    theme="success"
-                  />
-                  <p className="text-xs text-slate-600 max-w-xs text-center md:text-right">
-                    Guaranteed 90+ speed tailored to {auditResult.detectedStack.framework} with dedicated engineering support.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-8 border-t border-slate-100">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                  <span className="block text-2xl font-black text-emerald-600">
-                    {auditResult.businessImpact.conversionLift}
-                  </span>
-                  <span className="text-xs text-slate-600 font-medium">Estimated Conversion Lift</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                  <span className="block text-2xl font-black text-blue-600">
-                    {auditResult.businessImpact.pageSpeedMultiplier}
-                  </span>
-                  <span className="text-xs text-slate-600 font-medium">Speed Multiplier</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                  <span className="block text-2xl font-black text-teal-600">
-                    {auditResult.businessImpact.bounceRateReduction}
-                  </span>
-                  <span className="text-xs text-slate-600 font-medium">Bounce Rate Reduction</span>
-                </div>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                  <span className="block text-2xl font-black text-indigo-600">
-                    {auditResult.businessImpact.annualTimeSavedHours}
-                  </span>
-                  <span className="text-xs text-slate-600 font-medium">Manual Hours Reclaimed</span>
-                </div>
-              </div>
-            </div>
-
-            {/* 3. SIDE-BY-SIDE METRICS TEARDOWN */}
-            <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    Side-by-Side Architectural Metrics
-                  </h3>
-                  <p className="text-xs text-slate-600">
-                    Direct comparison of current telemetry vs. DPLS engineered benchmarks.
-                  </p>
-                </div>
-                <span className="text-xs font-mono text-emerald-800 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 self-start sm:self-auto font-bold">
-                  Target: {auditResult.overallScoreDpls}/100 (90+ Guaranteed)
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {auditResult.metrics.map((m, idx) => (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-3xl bg-white border border-slate-200 hover:border-slate-300 transition flex flex-col justify-between space-y-4 print-avoid-break shadow-xs"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-xs text-slate-500 font-mono mb-2">
-                        <span>{m.category}</span>
-                        <span className="text-emerald-700 font-bold">{m.improvement}</span>
-                      </div>
-                      <h4 className="text-sm font-bold text-slate-900 mb-3">{m.name}</h4>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs font-mono p-3 rounded-xl bg-slate-50 border border-slate-200">
-                        <div>
-                          <span className="text-[10px] text-slate-500 block font-bold">CURRENT</span>
-                          <span className="font-bold text-slate-800">{m.currentValue}</span>
-                        </div>
-                        <div className="text-right border-l border-slate-200 pl-2">
-                          <span className="text-[10px] text-emerald-700 block font-bold">
-                            DPLS TARGET
-                          </span>
-                          <span className="font-bold text-emerald-600">{m.dplsValue}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="text-[11px] text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
-                      {m.explanation}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 4. TECH FINGERPRINT, SECURITY, SEO & WORKFLOW AUTOMATION LEAKS */}
+            {/* DPLS Deep Architecture Diagnostics (Fingerprint, Crawl, AEO & Playbook) */}
             <AuditDiagnosticsPanel audit={auditResult} />
 
-            {/* 5. CRITICAL BOTTLENECKS IDENTIFIED */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6 print-avoid-break">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 text-amber-700 text-xs font-mono font-bold">
-                  <Activity className="w-3.5 h-3.5 text-amber-600" />
-                  <span>DIAGNOSTIC BOTTLENECK REPORT</span>
-                </div>
-                <h3 className="text-xl font-bold text-slate-900">
-                  Choke-Points Detected on {auditResult.domain}
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                {auditResult.bottlenecks.map((b, idx) => (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-4 items-start"
-                  >
-                    <div className="md:col-span-5 space-y-1.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
-                            b.impact === "Critical"
-                              ? "bg-rose-100 text-rose-800 border border-rose-200"
-                              : b.impact === "High"
-                              ? "bg-amber-100 text-amber-800 border border-amber-200"
-                              : "bg-sky-100 text-sky-800 border border-sky-200"
-                          }`}
-                        >
-                          {b.impact} Priority
-                        </span>
-                        <h4 className="text-sm font-bold text-slate-900">{b.title}</h4>
-                      </div>
-                      <p className="text-xs text-slate-600 pt-1 leading-relaxed">{b.currentIssue}</p>
-                    </div>
-
-                    <div className="md:col-span-7 p-3.5 rounded-xl bg-white border border-emerald-200 text-xs text-slate-700 space-y-1 shadow-xs">
-                      <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider block">
-                        Dev Pattern Labs Engineering Fix:
-                      </span>
-                      <p className="leading-relaxed">{b.dplsFix}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 6. ARCHITECTURE STACK COMPARISON */}
+            {/* Critical Bottlenecks & Architecture Stack Comparison */}
             <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6 print-avoid-break">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-2 text-blue-700 text-xs font-mono font-bold">
