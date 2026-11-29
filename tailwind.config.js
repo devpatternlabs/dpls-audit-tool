@@ -8,13 +8,19 @@ module.exports = {
   darkMode: "class",
   theme: {
     extend: {
+      fontFamily: {
+        poppins: ["var(--font-poppins)", "Poppins", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
-        brand: {
-          dark: "#070b13",
-          card: "#0d131f",
-          border: "#1e293b",
-          emerald: "#10b981",
+        dpls: {
+          blue: "#2563eb",
+          bright: "#0284c7",
           sky: "#38bdf8",
+          cyan: "#06b6d4",
+          navy: "#070b1a",
+          slate: "#475569",
+          border: "#e2e8f0",
         },
       },
     },

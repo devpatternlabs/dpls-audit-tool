@@ -1,87 +1,210 @@
 import React from "react";
 import Link from "next/link";
-import { Terminal, ShieldCheck, Calendar, ArrowUpRight, Heart } from "lucide-react";
-import { BRAND_NAME, BRAND_WEBSITE, CALENDLY_URL, SUPPORT_EMAIL } from "@/lib/site";
+import Image from "next/image";
+import { ArrowUpRight, Calendar, ShieldCheck, Mail, MapPin } from "lucide-react";
+import { BRAND_NAME, BRAND_WEBSITE, CALENDLY_URL, SUPPORT_EMAIL, WHATSAPP_URL } from "@/lib/site";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-800/80 bg-[#030712] pt-14 pb-10 text-xs text-slate-400">
+    <footer className="border-t border-slate-200 bg-white pt-16 pb-12 text-xs text-slate-600">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-          {/* Brand Info */}
-          <div className="space-y-3 md:col-span-2">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 font-bold">
-                <Terminal className="w-3.5 h-3.5 stroke-[2.5]" />
-              </div>
-              <span className="font-bold text-white text-sm">
-                PatternAudit by {BRAND_NAME}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+          {/* Brand Column */}
+          <div className="space-y-4">
+            <Link href="/" className="flex items-center gap-2.5">
+              <Image
+                src="/images/dev-pattern-labs-logo-icon.webp"
+                alt="Dev Pattern Labs"
+                width={36}
+                height={36}
+                className="w-9 h-9 object-contain"
+              />
+              <span className="font-extrabold text-slate-900 text-lg tracking-tight">
+                Dev Pattern<span className="text-[#0284c7]"> Labs</span>
               </span>
-            </div>
-            <p className="text-slate-400 leading-relaxed max-w-md">
-              Specialized digital engineering &amp; workflow automation studio. We diagnose bottlenecks and re-architect production web applications into sub-second, 100/100 Core Web Vitals Next.js 15 platforms in 14-day agile sprints.
+            </Link>
+            <p className="text-slate-600 leading-relaxed text-xs">
+              Next-Gen Digital Engineering, Next.js 15 &amp; AI Automation Agency. We build high-velocity web platforms, custom WordPress plugins, and autonomous workflows in 14-day production sprints.
             </p>
-            <div className="flex items-center gap-2 text-emerald-400 font-mono text-[11px] pt-1">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Remote Studio • Tamil Nadu, India • Global Clients (UAE, US, EU)</span>
+            <div className="space-y-1.5 pt-1 text-[11px] font-mono text-slate-500">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                <span>Global Remote Studio &bull; UAE, US, UK, India &amp; Singapore</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-blue-600 transition">
+                  {SUPPORT_EMAIL}
+                </a>
+              </div>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-2">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px] font-mono">
+          {/* Digital Engineering Services */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px] font-mono">
               Engineering Services
             </h4>
-            <ul className="space-y-1.5 text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
-                <a href="https://devpatternlabs.com/services/nextjs-development" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition flex items-center gap-1">
-                  Next.js 15 Web Platforms <ArrowUpRight className="w-3 h-3 text-slate-500" />
+                <a
+                  href={`${BRAND_WEBSITE}/services/nextjs-development/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>Next.js 15 Development</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
               <li>
-                <a href="https://devpatternlabs.com/services/automation-ai" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition flex items-center gap-1">
-                  AI Workflows &amp; Automation <ArrowUpRight className="w-3 h-3 text-slate-500" />
+                <a
+                  href={`${BRAND_WEBSITE}/services/wordpress-development/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>WordPress &amp; WooCommerce</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
               <li>
-                <a href="https://devpatternlabs.com/sprint" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-400 transition flex items-center gap-1">
-                  14-Day Production Sprints <ArrowUpRight className="w-3 h-3 text-slate-500" />
+                <a
+                  href={`${BRAND_WEBSITE}/services/web-development/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>Python Django / Laravel Web Apps</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`${BRAND_WEBSITE}/services/automation-ai/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>AI Workflows &amp; Agent Automations</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`${BRAND_WEBSITE}/services/seo-optimization/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>Technical SEO &amp; AEO (AI Citations)</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Contact / Inquiries */}
-          <div className="space-y-2">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px] font-mono">
-              Inquiries &amp; Discovery
+          {/* DPLS Ecosystem & Tools */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px] font-mono">
+              DPLS Ecosystem
             </h4>
-            <p className="text-slate-400">
-              Need a direct engineer review or custom architecture consultation?
+            <ul className="space-y-2 text-xs text-slate-600">
+              <li>
+                <Link href="/#audit" className="text-blue-600 font-bold hover:underline">
+                  PatternAudit &bull; Official Tool
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://blogs.devpatternlabs.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>blogs.devpatternlabs.com</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://postsprint.devpatternlabs.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>PostSprint Platform</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wordpress.org/plugins/dpls-schema-ai/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>DPLS Schema AI Plugin</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/devpatternlabs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-blue-600 transition flex items-center justify-between"
+                >
+                  <span>GitHub @devpatternlabs</span>
+                  <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Start a Sprint & Contact */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px] font-mono">
+              Sprint Inquiries
+            </h4>
+            <p className="text-slate-600 leading-relaxed text-xs">
+              Need a direct code review, database re-architecture, or 24–48h rapid performance sprint?
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-col gap-2.5">
               <a
                 href={CALENDLY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:text-white hover:bg-emerald-500/20 transition text-xs font-semibold"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 transition text-xs shadow-xs"
               >
-                <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Schedule Discovery Call</span>
+                <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                <span>Book 30-Min Strategy Call</span>
+              </a>
+
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold hover:bg-emerald-100 transition text-xs"
+              >
+                <span>Chat on WhatsApp</span>
               </a>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-400">
+        {/* Bottom Bar */}
+        <div className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-[11px]">
           <p>© {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <Link href="/admin" className="text-slate-500 hover:text-emerald-400 transition">
-              Sales Admin
+            <Link href="/admin" className="text-slate-400 hover:text-slate-700 transition">
+              Internal Sales Admin
             </Link>
-            <p className="flex items-center gap-1">
-              Engineered with high velocity for modern founders &amp; tech teams.
-            </p>
+            <span className="text-slate-300">|</span>
+            <span className="flex items-center gap-1 text-slate-600 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Certified Core Web Vitals &amp; AEO Architecture</span>
+            </span>
           </div>
         </div>
       </div>

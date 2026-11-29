@@ -1,56 +1,79 @@
 import type { Metadata, Viewport } from "next";
+import { Poppins, JetBrains_Mono } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import "./globals.css";
 
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "PatternAudit | Dev Pattern Labs - Comparative Architecture Teardown",
+  title: "Dev Pattern Labs | Website Speed, Core Web Vitals & AI Architecture Audit Tool",
   description:
-    "Complete technical teardown, bottleneck diagnosis, and custom Next.js 15 architecture roadmap. See your website's real-time metrics vs. after Dev Pattern Labs re-engineers it.",
+    "Official website performance, Google crawling, and AI reading audit engine by Dev Pattern Labs. Uncover mobile bottlenecks and generate a 24–48h optimization roadmap.",
   keywords: [
-    "Next.js audit",
-    "Core Web Vitals teardown",
-    "website performance audit",
-    "architecture blueprint",
-    "Dev Pattern Labs",
-    "14-day development sprint",
+    "Dev Pattern Labs audit",
+    "website audit tool",
+    "Google PageSpeed audit",
+    "Core Web Vitals test",
     "Next.js 15 optimization",
+    "WordPress speed optimization",
+    "AI reading audit",
+    "AEO audit",
+    "14-day sprint",
   ],
   authors: [{ name: "Dev Pattern Labs", url: "https://devpatternlabs.com" }],
   openGraph: {
     type: "website",
-    title: "PatternAudit | Dev Pattern Labs - Comparative Architecture Teardown",
+    title: "Dev Pattern Labs | Website Speed, Core Web Vitals & AI Architecture Audit Tool",
     description:
-      "See your current performance, UX bottlenecks, and manual leaks vs. the exact state after Dev Pattern Labs re-engineers it into a 100/100 Core Web Vitals Next.js 15 platform.",
+      "Official website performance, Google crawling, and AI reading audit engine by Dev Pattern Labs. Uncover mobile bottlenecks and generate a 24–48h optimization roadmap.",
     url: "https://audit.devpatternlabs.com",
-    siteName: "PatternAudit by Dev Pattern Labs",
+    siteName: "Dev Pattern Labs Audit Engine",
     images: [
       {
         url: "https://devpatternlabs.com/images/dev-pattern-labs-web-development-agency.webp",
-        alt: "Dev Pattern Labs Comparative Architecture Audit",
+        alt: "Dev Pattern Labs Website Audit Engine",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PatternAudit | Comparative Architecture Teardown by Dev Pattern Labs",
+    title: "Dev Pattern Labs | Website Speed, Core Web Vitals & AI Architecture Audit Tool",
     description:
-      "Complete technical teardown and custom Next.js 15 architecture roadmap for your product or workflow.",
+      "Official website performance and architectural audit tool by Dev Pattern Labs. Real Google PageSpeed telemetry and 24–48h optimization roadmap.",
+    images: ["https://devpatternlabs.com/images/dev-pattern-labs-web-development-agency.webp"],
+  },
+  icons: {
+    icon: "/images/dev-pattern-labs-logo-icon.webp",
+    shortcut: "/images/dev-pattern-labs-logo-icon.webp",
+    apple: "/images/dev-pattern-labs-logo-icon.webp",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#030712",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="min-h-screen bg-[#030712] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    <html lang="en" className={`${poppins.variable} ${jetbrainsMono.variable} scroll-smooth`}>
+      <body className="min-h-screen bg-[#f8fafc] text-slate-900 font-poppins antialiased selection:bg-blue-600 selection:text-white flex flex-col justify-between">
         <Header />
-        <main className="relative z-10">{children}</main>
+        <main className="relative z-10 flex-grow">{children}</main>
         <Footer />
       </body>
     </html>
