@@ -13,12 +13,14 @@ import {
   ExternalLink,
   Info,
   MailCheck,
+  Monitor,
   RefreshCw,
   Rocket,
   Search,
   Share2,
   ShieldAlert,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Unlock,
   X,
@@ -147,15 +149,39 @@ export function PageSpeedResultsView({
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
+  // Dual-device state: Toggle between Mobile and Desktop PageSpeed Insights teardowns
+  const [activeDevice, setActiveDevice] = useState<"mobile" | "desktop">("mobile");
+
+  const mobileAudit = audit.mobileAudit;
+  const desktopAudit = audit.desktopAudit;
+
+  // Selected device audit breakdown
+  const currentDeviceAudit =
+    activeDevice === "desktop"
+      ? desktopAudit || audit
+      : mobileAudit || audit;
+
+  const currentCategories = currentDeviceAudit.categories || audit.categories;
+  const currentCwv = currentDeviceAudit.coreWebVitals || audit.coreWebVitals;
+  const currentBottlenecks = currentDeviceAudit.bottlenecks || audit.bottlenecks;
+
+  const performanceScore = currentCategories.performance;
   // CRUCIAL CONDITION: "only can show the button DPLS audit/popup when the overall performance 50 and below"
-  const performanceScore = audit.categories.performance;
   const isPerformanceUnder50 = performanceScore <= 50;
 
+  const mobileScore =
+    mobileAudit?.overallScore ??
+    (audit.strategy === "mobile" ? audit.overallScoreCurrent : 32);
+  const desktopScore =
+    desktopAudit?.overallScore ??
+    (audit.strategy === "desktop" ? audit.overallScoreCurrent : 96);
+  const targetScore = audit.techPlaybook?.optimizedScoreProjected || 92;
+
   // Metric status determinations
-  const fcpSec = parseFloat(audit.coreWebVitals.fcp) || 1.8;
-  const lcpSec = parseFloat(audit.coreWebVitals.lcp) || 3.2;
-  const tbtMs = parseInt(audit.coreWebVitals.tbt, 10) || 280;
-  const clsNum = parseFloat(audit.coreWebVitals.cls) || 0.05;
+  const fcpSec = parseFloat(currentCwv.fcp) || 1.8;
+  const lcpSec = parseFloat(currentCwv.lcp) || 3.2;
+  const tbtMs = parseInt(currentCwv.tbt, 10) || 280;
+  const clsNum = parseFloat(currentCwv.cls) || 0.05;
 
   const fcpRating = fcpSec <= 1.8 ? "good" : fcpSec <= 3.0 ? "needs-improvement" : "poor";
   const lcpRating = lcpSec <= 2.5 ? "good" : lcpSec <= 4.0 ? "needs-improvement" : "poor";
@@ -228,28 +254,73 @@ export function PageSpeedResultsView({
           1. EXACT GOOGLE PAGESPEED INSIGHTS CATEGORY GAUGES
           ============================================================== */}
       <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="space-y-1">
             <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold block">
-              Google PageSpeed Insights v5 Laboratory Simulation
+              Google PageSpeed Insights Teardown
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
               <span>Performance Teardown for {audit.domain}</span>
             </h2>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 font-bold uppercase">
-              {audit.strategy} (Standard 4G Throttling)
-            </span>
+
+          {/* Form Factor Switcher with Live Scores */}
+          <div className="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+            <button
+              type="button"
+              onClick={() => setActiveDevice("mobile")}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeDevice === "mobile"
+                  ? "bg-white text-slate-900 shadow-sm border border-slate-200"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Smartphone className="w-4 h-4 text-blue-600" />
+              <span>Mobile</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                  mobileScore < 50
+                    ? "bg-rose-100 text-rose-700"
+                    : mobileScore < 90
+                    ? "bg-amber-100 text-amber-700"
+                    : "bg-emerald-100 text-emerald-700"
+                }`}
+              >
+                {mobileScore}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveDevice("desktop")}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeDevice === "desktop"
+                  ? "bg-white text-slate-900 shadow-sm border border-slate-200"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Monitor className="w-4 h-4 text-blue-600" />
+              <span>Desktop</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                  desktopScore < 50
+                    ? "bg-rose-100 text-rose-700"
+                    : desktopScore < 90
+                    ? "bg-amber-100 text-amber-700"
+                    : "bg-emerald-100 text-emerald-700"
+                }`}
+              >
+                {desktopScore}
+              </span>
+            </button>
           </div>
         </div>
 
         {/* 4 Category Dials */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-2">
-          <PsiCategoryDial score={audit.categories.performance} label="Performance" />
-          <PsiCategoryDial score={audit.categories.accessibility} label="Accessibility" />
-          <PsiCategoryDial score={audit.categories.bestPractices} label="Best Practices" />
-          <PsiCategoryDial score={audit.categories.seo} label="SEO" />
+          <PsiCategoryDial score={currentCategories.performance} label="Performance" />
+          <PsiCategoryDial score={currentCategories.accessibility} label="Accessibility" />
+          <PsiCategoryDial score={currentCategories.bestPractices} label="Best Practices" />
+          <PsiCategoryDial score={currentCategories.seo} label="SEO" />
         </div>
 
         {/* Official PageSpeed Score Scale Legend */}
@@ -275,49 +346,49 @@ export function PageSpeedResultsView({
       <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="text-sm font-bold text-slate-900 uppercase font-mono tracking-wider">
-            METRICS (Core Web Vitals)
+            METRICS (Core Web Vitals · {activeDevice === "desktop" ? "Desktop" : "Mobile"})
           </h3>
           <span className="text-xs text-slate-500 font-mono">
-            Origin TTFB: <strong className="text-slate-800">{audit.coreWebVitals.ttfb}</strong>
+            Origin TTFB: <strong className="text-slate-800">{currentCwv.ttfb}</strong>
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <PsiMetricCard
             name="First Contentful Paint (FCP)"
-            value={audit.coreWebVitals.fcp}
+            value={currentCwv.fcp}
             description="First Contentful Paint marks the time at which the first text or image is painted."
             rating={fcpRating}
           />
           <PsiMetricCard
             name="Largest Contentful Paint (LCP)"
-            value={audit.coreWebVitals.lcp}
+            value={currentCwv.lcp}
             description="Largest Contentful Paint marks the time at which the largest text or image is painted."
             rating={lcpRating}
           />
           <PsiMetricCard
             name="Total Blocking Time (TBT)"
-            value={audit.coreWebVitals.tbt}
+            value={currentCwv.tbt}
             description="Sum of all time periods between FCP and Time to Interactive when task length exceeded 50ms."
             rating={tbtRating}
           />
           <PsiMetricCard
             name="Cumulative Layout Shift (CLS)"
-            value={audit.coreWebVitals.cls}
+            value={currentCwv.cls}
             description="Cumulative Layout Shift measures the movement of visible elements within the viewport."
             rating={clsRating}
           />
           <PsiMetricCard
             name="Speed Index"
-            value={audit.coreWebVitals.speedIndex}
+            value={currentCwv.speedIndex}
             description="Speed Index shows how quickly the contents of a page are visibly populated."
             rating={fcpRating}
           />
           <PsiMetricCard
             name="Time to First Byte (TTFB)"
-            value={audit.coreWebVitals.ttfb}
+            value={currentCwv.ttfb}
             description="Server response time measures the time taken for the origin server to return the first byte."
-            rating={parseInt(audit.coreWebVitals.ttfb, 10) <= 200 ? "good" : "needs-improvement"}
+            rating={parseInt(currentCwv.ttfb, 10) <= 200 ? "good" : "needs-improvement"}
           />
         </div>
       </div>
@@ -327,19 +398,19 @@ export function PageSpeedResultsView({
              WHEN OVERALL PERFORMANCE IS 50 AND BELOW
           ============================================================== */}
       {isPerformanceUnder50 ? (
-        /* CASE A: PERFORMANCE <= 50 (RED / CRITICAL DRAG) -> SHOW PROMINENT DPLS AUDIT INTERVENTION */
+        /* CASE A: PERFORMANCE <= 50 -> "we can optimize the performance of this website from this score to this. That's the matter" */
         <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-rose-50/80 via-white to-amber-50/50 border-2 border-rose-300 shadow-md space-y-5 animate-in fade-in duration-300">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-mono font-bold border border-rose-200">
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
-                <span>CRITICAL PERFORMANCE DRAG DETECTED ({performanceScore}/100)</span>
+                <span>PERFORMANCE UNDER 50 DETECTED ({performanceScore}/100)</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
-                Your Platform Scored {performanceScore}/100 on Mobile Throttling
+                We can optimize the performance of this website from {performanceScore} to {targetScore}
               </h3>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                Google PageSpeed classifies this score in the <strong>Poor (0–49)</strong> red zone. Dev Pattern Labs can re-audit this platform, diagnose root-cause JS hydration &amp; database bottlenecks, and engineer your platform into <strong>90+ Core Web Vitals in 24–48 hours</strong>.
+                Google PageSpeed classifies this {activeDevice} score in the <strong>Poor (0–49)</strong> red zone. Dev Pattern Labs can re-audit this platform, diagnose root-cause JS hydration &amp; database bottlenecks, and elevate your website to guaranteed <strong>90+ Core Web Vitals in 24–48 hours</strong> with full engineering support.
               </p>
             </div>
 
@@ -362,7 +433,7 @@ export function PageSpeedResultsView({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-rose-200/60 text-center">
             <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span className="text-[10px] font-mono text-slate-500 block uppercase font-bold">Target Score</span>
-              <span className="text-base font-black text-emerald-600">92 – 98 / 100</span>
+              <span className="text-base font-black text-emerald-600">{targetScore} / 100 Guaranteed</span>
             </div>
             <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span className="text-[10px] font-mono text-slate-500 block uppercase font-bold">Projected LCP</span>
@@ -379,12 +450,12 @@ export function PageSpeedResultsView({
           </div>
         </div>
       ) : (
-        /* CASE B: PERFORMANCE > 50 -> DO NOT SHOW AGGRESSIVE DPLS AUDIT POPUP BUTTON */
+        /* CASE B: PERFORMANCE > 50 -> DO NOT SHOW DPLS AUDIT POPUP BUTTON */
         <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0" />
             <span>
-              <strong>Platform Performance: {performanceScore}/100.</strong> Your website passes the baseline performance threshold (&gt;50). No critical emergency intervention required.
+              <strong>Platform Performance: {performanceScore}/100 on {activeDevice}.</strong> Your website passes the baseline performance threshold (&gt;50). No critical emergency intervention required.
             </span>
           </div>
           <span className="text-[11px] font-mono font-bold text-emerald-800 px-2.5 py-1 rounded bg-white border border-emerald-200 shadow-xs flex-shrink-0 hidden sm:inline-block">
@@ -399,7 +470,7 @@ export function PageSpeedResultsView({
       <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
         <div className="space-y-1 border-b border-slate-100 pb-3">
           <h3 className="text-sm font-bold text-slate-900 uppercase font-mono tracking-wider">
-            OPPORTUNITIES (Estimated Savings)
+            OPPORTUNITIES (Estimated Savings · {activeDevice === "desktop" ? "Desktop" : "Mobile"})
           </h3>
           <p className="text-xs text-slate-500">
             These suggestions can help your page load faster. They reflect real bottlenecks identified during the simulation.
@@ -407,7 +478,7 @@ export function PageSpeedResultsView({
         </div>
 
         <div className="space-y-2.5">
-          {audit.bottlenecks.map((item, idx) => (
+          {currentBottlenecks.map((item, idx) => (
             <div
               key={idx}
               className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -462,7 +533,7 @@ export function PageSpeedResultsView({
                     <span>DEV PATTERN LABS RE-AUDIT &amp; OPTIMIZATION</span>
                   </div>
                   <h3 className="text-2xl font-black text-slate-900">
-                    Re-Engineer {audit.domain} to 90+ Score
+                    We can optimize {audit.domain} from {performanceScore} to {targetScore}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Leave your email to receive this complete comparative audit report, exact architecture blueprint, and our guaranteed 24–48h optimization roadmap.
@@ -472,13 +543,13 @@ export function PageSpeedResultsView({
                 {/* Score Projection Pill */}
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[10px] font-mono text-slate-500 block uppercase">Current Score</span>
+                    <span className="text-[10px] font-mono text-slate-500 block uppercase">Current {activeDevice} Score</span>
                     <span className="text-lg font-black text-rose-600">{performanceScore} / 100</span>
                   </div>
                   <span className="text-slate-400 font-mono text-xl">&rarr;</span>
                   <div className="text-right">
                     <span className="text-[10px] font-mono text-slate-500 block uppercase">DPLS Guaranteed Target</span>
-                    <span className="text-lg font-black text-emerald-600">{audit.overallScoreDpls} / 100</span>
+                    <span className="text-lg font-black text-emerald-600">{targetScore} / 100</span>
                   </div>
                 </div>
 

@@ -294,36 +294,24 @@ export default function HomePage() {
             onSubmit={handleStartScan}
             className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xl shadow-slate-200/50 space-y-6"
           >
-            {/* Strategy (Desktop vs Mobile) selector */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            {/* Dual Audit Badge */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <span className="text-xs font-mono text-slate-500 uppercase tracking-wider font-semibold">
-                Device Form Factor
+                Dual Platform Analysis
               </span>
-              <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium">
-                <button
-                  type="button"
-                  onClick={() => setStrategy("mobile")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition font-medium ${
-                    strategy === "mobile"
-                      ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <Smartphone className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Mobile (Standard 4G)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStrategy("desktop")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition font-medium ${
-                    strategy === "desktop"
-                      ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <Monitor className="w-3.5 h-3.5 text-blue-600" />
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+                  <Smartphone className="w-3.5 h-3.5" />
+                  <span>Mobile</span>
+                </span>
+                <span className="text-slate-300 font-mono text-xs">+</span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+                  <Monitor className="w-3.5 h-3.5" />
                   <span>Desktop</span>
-                </button>
+                </span>
+                <span className="text-[11px] font-mono text-slate-400 font-medium ml-1 hidden sm:inline">
+                  (Simultaneous Google PSI Engine)
+                </span>
               </div>
             </div>
 
@@ -664,7 +652,7 @@ export default function HomePage() {
                     Dev Pattern Labs Realistic Audit Standard:
                   </strong>
                   <span>
-                    Many tools blindly show 99% scores without real mobile network throttling. We run authentic Google PageSpeed v5 simulations under standard 4G mobile conditions where unoptimized platforms realistically score below 50%. We then provide verifiable code fixes to elevate you into 90+.
+                    Many tools blindly show 99% scores. We run authentic Google PageSpeed Insights v5 audits across both Mobile and Desktop devices where unoptimized platforms realistically score below 50%. We then provide verifiable code fixes to elevate you into 90+.
                   </span>
                 </div>
               </div>

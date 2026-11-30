@@ -48,6 +48,16 @@ export interface CoreWebVitalsSummary {
   ttfb: string;
 }
 
+export interface DeviceAuditBreakdown {
+  strategy: "mobile" | "desktop";
+  overallScore: number;
+  categories: LighthouseCategories;
+  coreWebVitals: CoreWebVitalsSummary;
+  bottlenecks: BottleneckItem[];
+  auditSource?: AuditSource;
+  auditSourceNote?: string;
+}
+
 export type AuditSource = "google-psi" | "dom-simulation";
 
 export interface SecurityHeadersCheck {
@@ -184,6 +194,8 @@ export interface ComparativeAuditResult {
   gradeDpls: string;
   categories: LighthouseCategories;
   coreWebVitals: CoreWebVitalsSummary;
+  mobileAudit?: DeviceAuditBreakdown;
+  desktopAudit?: DeviceAuditBreakdown;
   businessImpact: {
     conversionLift: string;
     bounceRateReduction: string;
