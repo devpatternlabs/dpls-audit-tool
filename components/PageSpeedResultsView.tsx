@@ -5,23 +5,18 @@ import confetti from "canvas-confetti";
 import {
   AlertTriangle,
   ArrowRight,
-  Bot,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Download,
-  ExternalLink,
-  Info,
   MailCheck,
   Monitor,
   RefreshCw,
   Rocket,
-  Search,
   Share2,
-  ShieldAlert,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Unlock,
   X,
   Zap,
@@ -98,35 +93,53 @@ function PsiCategoryDial({
   );
 }
 
-// Google PageSpeed Insights Metric Card (with metric color dot)
+// Google PageSpeed Insights Metric Card (with metric color dot & visual bar)
 function PsiMetricCard({
   name,
   value,
   description,
   rating,
+  targetLabel,
 }: {
   name: string;
   value: string;
   description: string;
   rating: "good" | "needs-improvement" | "poor";
+  targetLabel: string;
 }) {
   const dotColor =
     rating === "good" ? "bg-emerald-500" : rating === "needs-improvement" ? "bg-amber-500" : "bg-rose-500";
   const textColor =
     rating === "good" ? "text-emerald-700" : rating === "needs-improvement" ? "text-amber-700" : "text-rose-600";
-  const borderColor =
-    rating === "good" ? "border-emerald-200" : rating === "needs-improvement" ? "border-amber-200" : "border-rose-200";
+  const badgeBg =
+    rating === "good"
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+      : rating === "needs-improvement"
+      ? "bg-amber-50 text-amber-700 border-amber-200"
+      : "bg-rose-50 text-rose-700 border-rose-200";
+  const barWidth = rating === "good" ? "w-full" : rating === "needs-improvement" ? "w-2/3" : "w-1/3";
 
   return (
-    <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between space-y-2 hover:border-slate-300 transition">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <span className={`w-2.5 h-2.5 rounded-full ${dotColor} flex-shrink-0`} />
-          <span className="text-xs font-semibold text-slate-700 font-mono">{name}</span>
+    <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col justify-between space-y-3 hover:border-slate-300 hover:shadow-sm transition">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className={`w-2.5 h-2.5 rounded-full ${dotColor} flex-shrink-0`} />
+            <span className="text-xs font-semibold text-slate-700">{name}</span>
+          </div>
+          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border ${badgeBg}`}>
+            {rating === "good" ? "Good" : rating === "needs-improvement" ? "Moderate" : "Slow"}
+          </span>
         </div>
-        <div className={`text-2xl font-black font-mono tracking-tight ${textColor}`}>{value}</div>
+        <div className="flex items-baseline justify-between gap-2">
+          <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight ${textColor}`}>{value}</div>
+          <span className="text-[10px] font-mono text-slate-400">Target {targetLabel}</span>
+        </div>
+        <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+          <div className={`h-full rounded-full ${dotColor} ${barWidth} transition-all duration-700`} />
+        </div>
       </div>
-      <p className="text-[11px] text-slate-500 leading-relaxed pt-1 border-t border-slate-100">
+      <p className="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-100">
         {description}
       </p>
     </div>
@@ -148,6 +161,7 @@ export function PageSpeedResultsView({
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [expandedOppIdx, setExpandedOppIdx] = useState<number | null>(0);
 
   // Dual-device state: Toggle between Mobile and Desktop PageSpeed Insights teardowns
   const [activeDevice, setActiveDevice] = useState<"mobile" | "desktop">("mobile");
@@ -175,6 +189,7 @@ export function PageSpeedResultsView({
   const desktopScore =
     desktopAudit?.overallScore ??
     (audit.strategy === "desktop" ? audit.overallScoreCurrent : 96);
+  const combinedScore = Math.round((mobileScore + desktopScore) / 2);
   const targetScore = audit.techPlaybook?.optimizedScoreProjected || 92;
 
   // Metric status determinations
@@ -251,34 +266,145 @@ export function PageSpeedResultsView({
   return (
     <div className="space-y-8">
       {/* ==============================================================
+          0. COMBINED DUAL-PLATFORM SUMMARY BAR (MOBILE + DESKTOP + VERDICT)
+          ============================================================== */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Mobile Summary Tile */}
+        <button
+          type="button"
+          onClick={() => setActiveDevice("mobile")}
+          className={`p-5 rounded-2xl border text-left transition cursor-pointer flex items-center justify-between gap-4 ${
+            activeDevice === "mobile"
+              ? "bg-white border-blue-500 ring-2 ring-blue-500/15 shadow-md"
+              : "bg-white/80 border-slate-200 hover:border-slate-300 shadow-xs"
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <Smartphone className="w-3.5 h-3.5 text-blue-600" />
+              <span>Mobile PSI</span>
+            </div>
+            <div className="text-xs text-slate-600">
+              {mobileScore <= 50 ? "Critical Bottlenecks" : mobileScore < 90 ? "Needs Improvement" : "Optimal"}
+            </div>
+          </div>
+          <div
+            className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-mono font-black text-xl border ${
+              mobileScore < 50
+                ? "bg-rose-50 text-rose-600 border-rose-200"
+                : mobileScore < 90
+                ? "bg-amber-50 text-amber-700 border-amber-200"
+                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+            }`}
+          >
+            {mobileScore}
+          </div>
+        </button>
+
+        {/* Desktop Summary Tile */}
+        <button
+          type="button"
+          onClick={() => setActiveDevice("desktop")}
+          className={`p-5 rounded-2xl border text-left transition cursor-pointer flex items-center justify-between gap-4 ${
+            activeDevice === "desktop"
+              ? "bg-white border-blue-500 ring-2 ring-blue-500/15 shadow-md"
+              : "bg-white/80 border-slate-200 hover:border-slate-300 shadow-xs"
+          }`}
+        >
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <Monitor className="w-3.5 h-3.5 text-blue-600" />
+              <span>Desktop PSI</span>
+            </div>
+            <div className="text-xs text-slate-600">
+              {desktopScore <= 50 ? "Critical Bottlenecks" : desktopScore < 90 ? "Needs Improvement" : "Optimal"}
+            </div>
+          </div>
+          <div
+            className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-mono font-black text-xl border ${
+              desktopScore < 50
+                ? "bg-rose-50 text-rose-600 border-rose-200"
+                : desktopScore < 90
+                ? "bg-amber-50 text-amber-700 border-amber-200"
+                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+            }`}
+          >
+            {desktopScore}
+          </div>
+        </button>
+
+        {/* Combined DPLS Verdict + Quick Actions */}
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-sky-300 font-bold block">
+                Combined DPLS Index
+              </span>
+              <span className="text-xl font-black tracking-tight">
+                {combinedScore} <span className="text-xs font-normal text-slate-400">/ 100 Avg</span>
+              </span>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase ${
+                mobileScore <= 50 || desktopScore <= 50
+                  ? "bg-rose-500/20 text-rose-300 border border-rose-400/30"
+                  : "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+              }`}
+            >
+              {mobileScore <= 50 || desktopScore <= 50 ? "Action Needed" : "Healthy"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-700/80 no-print">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold transition cursor-pointer"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{copiedLink ? "Copied!" : "Share"}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ==============================================================
           1. EXACT GOOGLE PAGESPEED INSIGHTS CATEGORY GAUGES
           ============================================================== */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="space-y-1">
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold block">
-              Google PageSpeed Insights Teardown
+            <span className="text-[11px] font-mono uppercase tracking-wider text-blue-600 font-bold block">
+              Google PageSpeed Insights Teardown • {activeDevice === "desktop" ? "Desktop" : "Mobile"}
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-              <span>Performance Teardown for {audit.domain}</span>
+              <span>Performance Breakdown for <span className="italic text-[#0284c7]">{audit.domain}</span></span>
             </h2>
           </div>
 
           {/* Form Factor Switcher with Live Scores */}
-          <div className="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setActiveDevice("mobile")}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activeDevice === "mobile"
-                  ? "bg-white text-slate-900 shadow-sm border border-slate-200"
+                  ? "bg-white text-slate-900 shadow-xs border border-slate-200/80"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Smartphone className="w-4 h-4 text-blue-600" />
+              <Smartphone className="w-3.5 h-3.5 text-blue-600" />
               <span>Mobile</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${
                   mobileScore < 50
                     ? "bg-rose-100 text-rose-700"
                     : mobileScore < 90
@@ -292,16 +418,16 @@ export function PageSpeedResultsView({
             <button
               type="button"
               onClick={() => setActiveDevice("desktop")}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 activeDevice === "desktop"
-                  ? "bg-white text-slate-900 shadow-sm border border-slate-200"
+                  ? "bg-white text-slate-900 shadow-xs border border-slate-200/80"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Monitor className="w-4 h-4 text-blue-600" />
+              <Monitor className="w-3.5 h-3.5 text-blue-600" />
               <span>Desktop</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${
                   desktopScore < 50
                     ? "bg-rose-100 text-rose-700"
                     : desktopScore < 90
@@ -316,7 +442,7 @@ export function PageSpeedResultsView({
         </div>
 
         {/* 4 Category Dials */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-3">
           <PsiCategoryDial score={currentCategories.performance} label="Performance" />
           <PsiCategoryDial score={currentCategories.accessibility} label="Accessibility" />
           <PsiCategoryDial score={currentCategories.bestPractices} label="Best Practices" />
@@ -343,13 +469,16 @@ export function PageSpeedResultsView({
       {/* ==============================================================
           2. CORE WEB VITALS METRICS (EXACT PSI 6-METRIC GRID)
           ============================================================== */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-sm font-bold text-slate-900 uppercase font-mono tracking-wider">
-            METRICS (Core Web Vitals · {activeDevice === "desktop" ? "Desktop" : "Mobile"})
-          </h3>
-          <span className="text-xs text-slate-500 font-mono">
-            Origin TTFB: <strong className="text-slate-800">{currentCwv.ttfb}</strong>
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+              Core Web Vitals Telemetry · {activeDevice === "desktop" ? "Desktop" : "Mobile"}
+            </h3>
+            <p className="text-xs text-slate-500">Lab-measured rendering timings impacting Google Search ranking &amp; conversion rate.</p>
+          </div>
+          <span className="text-xs text-slate-500 font-mono bg-slate-50 px-3 py-1 rounded-lg border border-slate-200 self-start sm:self-auto">
+            Origin TTFB: <strong className="text-slate-900">{currentCwv.ttfb}</strong>
           </span>
         </div>
 
@@ -357,38 +486,44 @@ export function PageSpeedResultsView({
           <PsiMetricCard
             name="First Contentful Paint (FCP)"
             value={currentCwv.fcp}
-            description="First Contentful Paint marks the time at which the first text or image is painted."
+            description="Marks the time at which the first text or image is painted."
             rating={fcpRating}
+            targetLabel="<= 1.8s"
           />
           <PsiMetricCard
             name="Largest Contentful Paint (LCP)"
             value={currentCwv.lcp}
-            description="Largest Contentful Paint marks the time at which the largest text or image is painted."
+            description="Marks the time at which the largest hero text or image is painted."
             rating={lcpRating}
+            targetLabel="<= 2.5s"
           />
           <PsiMetricCard
             name="Total Blocking Time (TBT)"
             value={currentCwv.tbt}
-            description="Sum of all time periods between FCP and Time to Interactive when task length exceeded 50ms."
+            description="Time between FCP and Interactive when main-thread tasks exceeded 50ms."
             rating={tbtRating}
+            targetLabel="<= 200ms"
           />
           <PsiMetricCard
             name="Cumulative Layout Shift (CLS)"
             value={currentCwv.cls}
-            description="Cumulative Layout Shift measures the movement of visible elements within the viewport."
+            description="Measures unexpected visual movement of elements within the viewport."
             rating={clsRating}
+            targetLabel="<= 0.1"
           />
           <PsiMetricCard
             name="Speed Index"
             value={currentCwv.speedIndex}
-            description="Speed Index shows how quickly the contents of a page are visibly populated."
+            description="Shows how quickly above-the-fold contents of a page are visibly populated."
             rating={fcpRating}
+            targetLabel="<= 3.4s"
           />
           <PsiMetricCard
             name="Time to First Byte (TTFB)"
             value={currentCwv.ttfb}
-            description="Server response time measures the time taken for the origin server to return the first byte."
+            description="Server response time taken for the origin server to return the first byte."
             rating={parseInt(currentCwv.ttfb, 10) <= 200 ? "good" : "needs-improvement"}
+            targetLabel="<= 200ms"
           />
         </div>
       </div>
@@ -398,50 +533,71 @@ export function PageSpeedResultsView({
              WHEN OVERALL PERFORMANCE IS 50 AND BELOW
           ============================================================== */}
       {isPerformanceUnder50 ? (
-        /* CASE A: PERFORMANCE <= 50 -> "we can optimize the performance of this website from this score to this. That's the matter" */
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-rose-50/80 via-white to-amber-50/50 border-2 border-rose-300 shadow-md space-y-5 animate-in fade-in duration-300">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
+        /* CASE A: PERFORMANCE <= 50 -> "we can optimize the performance of this website from this score to this." */
+        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-rose-50/90 via-white to-blue-50/50 border-2 border-rose-300 shadow-lg space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="space-y-2.5 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-mono font-bold border border-rose-200">
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
-                <span>PERFORMANCE UNDER 50 DETECTED ({performanceScore}/100)</span>
+                <span>PERFORMANCE UNDER 50 ({performanceScore}/100)</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">
-                We can optimize the performance of this website from {performanceScore} to {targetScore}
+                We can optimize the performance of this website from{" "}
+                <span className="text-rose-600">{performanceScore}</span> to{" "}
+                <span className="text-emerald-600">{targetScore}</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                Google PageSpeed classifies this {activeDevice} score in the <strong>Poor (0–49)</strong> red zone. Dev Pattern Labs can re-audit this platform, diagnose root-cause JS hydration &amp; database bottlenecks, and elevate your website to guaranteed <strong>90+ Core Web Vitals in 24–48 hours</strong> with full engineering support.
+                Google PageSpeed classifies this {activeDevice} score in the <strong>Poor (0–49)</strong> zone. Dev Pattern Labs can re-audit this platform, diagnose root-cause JS hydration &amp; server bottlenecks, and engineer your site to guaranteed <strong>90+ Core Web Vitals in 24–48 hours</strong>.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 flex-shrink-0">
+            <div className="flex flex-col gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setShowModal(true)}
-                className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-600 to-cyan-600 text-white font-bold text-sm hover:shadow-lg hover:shadow-blue-500/25 transition cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl btn-dpls-primary font-bold text-sm cursor-pointer"
               >
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Request DPLS Re-Audit &amp; 90+ Fix</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
               <span className="text-[11px] font-mono text-center text-slate-500 font-semibold">
-                ✓ Full report delivered to your email
+                ✓ Detailed report emailed directly to you
               </span>
             </div>
           </div>
 
+          {/* Visual Score Lift Progress Bar */}
+          <div className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-mono font-bold">
+              <span className="text-rose-600">Current {activeDevice}: {performanceScore}/100</span>
+              <span className="text-emerald-600">DPLS Target: {targetScore}/100 (+{targetScore - performanceScore} pts)</span>
+            </div>
+            <div className="relative w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="absolute left-0 top-0 bottom-0 bg-emerald-500/25 rounded-full transition-all duration-700"
+                style={{ width: `${targetScore}%` }}
+              />
+              <div
+                className="absolute left-0 top-0 bottom-0 bg-rose-500 rounded-full transition-all duration-700"
+                style={{ width: `${performanceScore}%` }}
+              />
+            </div>
+          </div>
+
           {/* Quick Projected Improvements */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-rose-200/60 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span className="text-[10px] font-mono text-slate-500 block uppercase font-bold">Target Score</span>
-              <span className="text-base font-black text-emerald-600">{targetScore} / 100 Guaranteed</span>
+              <span className="text-base font-black text-emerald-600">{targetScore} / 100</span>
             </div>
             <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span className="text-[10px] font-mono text-slate-500 block uppercase font-bold">Projected LCP</span>
-              <span className="text-base font-black text-emerald-600">&lt; 1.2s (Sub-second)</span>
+              <span className="text-base font-black text-emerald-600">&lt; 1.2s</span>
             </div>
             <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span className="text-[10px] font-mono text-slate-500 block uppercase font-bold">Projected TBT</span>
-              <span className="text-base font-black text-emerald-600">&lt; 35ms (Purged)</span>
+              <span className="text-base font-black text-emerald-600">&lt; 35ms</span>
             </div>
             <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span className="text-[10px] font-mono text-slate-500 block uppercase font-bold">Turnaround</span>
@@ -451,61 +607,117 @@ export function PageSpeedResultsView({
         </div>
       ) : (
         /* CASE B: PERFORMANCE > 50 -> DO NOT SHOW DPLS AUDIT POPUP BUTTON */
-        <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-2.5">
+        <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-xs text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
             <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0" />
             <span>
-              <strong>Platform Performance: {performanceScore}/100 on {activeDevice}.</strong> Your website passes the baseline performance threshold (&gt;50). No critical emergency intervention required.
+              <strong>Platform Performance: {performanceScore}/100 on {activeDevice}.</strong> Your website exceeds the 50/100 baseline threshold. No emergency optimization required.
             </span>
           </div>
-          <span className="text-[11px] font-mono font-bold text-emerald-800 px-2.5 py-1 rounded bg-white border border-emerald-200 shadow-xs flex-shrink-0 hidden sm:inline-block">
-            Passing Baseline (&gt;50)
-          </span>
+          {activeDevice === "desktop" && mobileScore <= 50 ? (
+            <button
+              type="button"
+              onClick={() => setActiveDevice("mobile")}
+              className="text-[11px] font-mono font-bold text-rose-700 px-3 py-1.5 rounded-lg bg-white border border-rose-200 hover:bg-rose-50 transition cursor-pointer flex-shrink-0 self-start sm:self-auto"
+            >
+              Inspect Mobile ({mobileScore}/100) &rarr;
+            </button>
+          ) : (
+            <span className="text-[11px] font-mono font-bold text-emerald-800 px-2.5 py-1 rounded bg-white border border-emerald-200 shadow-xs flex-shrink-0 hidden sm:inline-block">
+              Passing Baseline (&gt;50)
+            </span>
+          )}
         </div>
       )}
 
       {/* ==============================================================
-          4. OPPORTUNITIES & DIAGNOSTICS (PSI ACCORDION BREAKDOWN)
+          4. OPPORTUNITIES & DIAGNOSTICS (INTERACTIVE PSI ACCORDIONS)
           ============================================================== */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
-        <div className="space-y-1 border-b border-slate-100 pb-3">
-          <h3 className="text-sm font-bold text-slate-900 uppercase font-mono tracking-wider">
-            OPPORTUNITIES (Estimated Savings · {activeDevice === "desktop" ? "Desktop" : "Mobile"})
-          </h3>
-          <p className="text-xs text-slate-500">
-            These suggestions can help your page load faster. They reflect real bottlenecks identified during the simulation.
-          </p>
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+              Opportunities &amp; Diagnostics · {activeDevice === "desktop" ? "Desktop" : "Mobile"}
+            </h3>
+            <p className="text-xs text-slate-500">
+              Click any item below to inspect the bottleneck cause and Dev Pattern Labs engineering resolution.
+            </p>
+          </div>
+          <span className="text-[11px] font-mono font-semibold text-slate-500">
+            {currentBottlenecks.length} findings
+          </span>
         </div>
 
         <div className="space-y-2.5">
-          {currentBottlenecks.map((item, idx) => (
-            <div
-              key={idx}
-              className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      item.impact === "Critical"
-                        ? "bg-rose-500"
-                        : item.impact === "High"
-                        ? "bg-amber-500"
-                        : "bg-sky-500"
-                    }`}
-                  />
-                  <h4 className="text-xs font-bold text-slate-900">{item.title}</h4>
-                </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed">{item.currentIssue}</p>
-              </div>
+          {currentBottlenecks.map((item, idx) => {
+            const isOpen = expandedOppIdx === idx;
+            return (
+              <div
+                key={idx}
+                className={`rounded-2xl border transition overflow-hidden ${
+                  isOpen ? "bg-white border-blue-200 shadow-xs" : "bg-slate-50/70 border-slate-200/90 hover:bg-slate-50"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedOppIdx(isOpen ? null : idx)}
+                  className="w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
+                        item.impact === "Critical"
+                          ? "bg-rose-500"
+                          : item.impact === "High"
+                          ? "bg-amber-500"
+                          : "bg-sky-500"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 truncate">{item.title}</h4>
+                      <span className="text-[11px] text-slate-500 font-mono">{item.category}</span>
+                    </div>
+                  </div>
 
-              <div className="text-right flex-shrink-0">
-                <span className="text-xs font-mono font-bold text-emerald-700 bg-white px-2.5 py-1 rounded border border-slate-200 shadow-xs inline-block">
-                  DPLS Fix Available
-                </span>
+                  <div className="flex items-center gap-2.5 flex-shrink-0">
+                    <span
+                      className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-md border hidden sm:inline-block ${
+                        item.impact === "Critical"
+                          ? "bg-rose-50 text-rose-700 border-rose-200"
+                          : item.impact === "High"
+                          ? "bg-amber-50 text-amber-700 border-amber-200"
+                          : "bg-sky-50 text-sky-700 border-sky-200"
+                      }`}
+                    >
+                      {item.impact} Impact
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-blue-600" : ""
+                      }`}
+                    />
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                      <span className="text-[10px] font-mono font-bold uppercase text-rose-700 block">
+                        Diagnostic Finding
+                      </span>
+                      <p className="text-slate-700 leading-relaxed">{item.currentIssue}</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+                      <span className="text-[10px] font-mono font-bold uppercase text-emerald-700 block">
+                        DPLS Engineering Fix
+                      </span>
+                      <p className="text-emerald-950 leading-relaxed font-medium">{item.dplsFix}</p>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

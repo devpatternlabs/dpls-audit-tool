@@ -117,30 +117,30 @@ export default function AdminLeadsPage() {
   const wonCount = leads.filter((l) => l.status === "Booked" || l.status === "Closed").length;
 
   return (
-    <div className="pt-28 pb-20 min-h-screen">
+    <div className="pt-8 sm:pt-12 pb-20 min-h-screen bg-[#f8fafc]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-400">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-blue-700 font-bold">
               Dev Pattern Labs • Internal Sales Command Center
             </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-white mt-1">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
               Captured Audit Leads &amp; Pitch Queue
             </h1>
           </div>
 
           {authenticated && (
             <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
-                <Database className="w-3.5 h-3.5 text-sky-400" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-xs">
+                <Database className="w-3.5 h-3.5 text-blue-600" />
                 <span>Store: {storageMode}</span>
               </span>
               <button
                 type="button"
                 onClick={() => fetchLeads(adminKey)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 transition cursor-pointer shadow-xs"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 text-blue-600 ${loading ? "animate-spin" : ""}`} />
                 <span>Refresh</span>
               </button>
             </div>
@@ -148,14 +148,14 @@ export default function AdminLeadsPage() {
         </div>
 
         {!authenticated && !loading && (
-          <div className="max-w-md mx-auto p-6 sm:p-8 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+          <div className="max-w-md mx-auto p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-lg space-y-4">
+            <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
               {needsConfig ? <ShieldAlert className="w-5 h-5" /> : <KeyRound className="w-5 h-5" />}
             </div>
-            <h2 className="text-lg font-bold text-white">
+            <h2 className="text-lg font-bold text-slate-900">
               {needsConfig ? "Configure ADMIN_ACCESS_KEY" : "Admin Authentication Required"}
             </h2>
-            {error && <p className="text-xs text-rose-300">{error}</p>}
+            {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
 
             {!needsConfig && (
               <form onSubmit={handleAuthSubmit} className="space-y-3">
@@ -165,11 +165,11 @@ export default function AdminLeadsPage() {
                   value={adminKey}
                   onChange={(e) => setAdminKey(e.target.value)}
                   required
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition"
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition cursor-pointer"
+                  className="w-full py-3 rounded-xl btn-dpls-primary font-bold text-xs cursor-pointer"
                 >
                   Unlock Sales Dashboard
                 </button>
@@ -182,33 +182,33 @@ export default function AdminLeadsPage() {
           <>
             {/* Summary Metrics */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                <span className="text-xs text-slate-400">Total Leads Captured</span>
-                <span className="block text-2xl font-black text-white mt-1">{leads.length}</span>
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <span className="text-xs text-slate-500 font-medium">Total Leads Captured</span>
+                <span className="block text-2xl font-black text-slate-900 mt-1">{leads.length}</span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                <span className="text-xs text-slate-400">24–48h Rapid Sprint</span>
-                <span className="block text-2xl font-black text-amber-400 mt-1">{rapidCount}</span>
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <span className="text-xs text-slate-500 font-medium">24–48h Rapid Sprint</span>
+                <span className="block text-2xl font-black text-amber-600 mt-1">{rapidCount}</span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                <span className="text-xs text-slate-400">Plan 1: 14-Day Sprint</span>
-                <span className="block text-2xl font-black text-sky-400 mt-1">{sprintCount}</span>
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <span className="text-xs text-slate-500 font-medium">Plan 1: 14-Day Sprint</span>
+                <span className="block text-2xl font-black text-blue-600 mt-1">{sprintCount}</span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                <span className="text-xs text-slate-400">Plan 2: Tech Partner</span>
-                <span className="block text-2xl font-black text-emerald-400 mt-1">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <span className="text-xs text-slate-500 font-medium">Plan 2: Tech Partner</span>
+                <span className="block text-2xl font-black text-emerald-600 mt-1">
                   {retainerCount}
                 </span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                <span className="text-xs text-slate-400">Booked / Closed</span>
-                <span className="block text-2xl font-black text-emerald-300 mt-1">{wonCount}</span>
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
+                <span className="text-xs text-slate-500 font-medium">Booked / Closed</span>
+                <span className="block text-2xl font-black text-emerald-700 mt-1">{wonCount}</span>
               </div>
             </div>
 
             {/* Filter tabs */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+              <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs flex-wrap gap-1">
                 {(
                   [
                     { id: "all", label: `All Leads (${leads.length})` },
@@ -221,10 +221,10 @@ export default function AdminLeadsPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setPlanFilter(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg font-medium transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
                       planFilter === tab.id
-                        ? "bg-emerald-500 text-slate-950 font-bold"
-                        : "text-slate-400 hover:text-white"
+                        ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     {tab.label}
@@ -235,10 +235,10 @@ export default function AdminLeadsPage() {
 
             {/* Lead List */}
             {filteredLeads.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-2">
-                <TrendingUp className="w-8 h-8 text-slate-500 mx-auto" />
-                <p className="text-sm font-semibold text-white">No leads captured yet</p>
-                <p className="text-xs text-slate-400">
+              <div className="p-10 rounded-3xl bg-white border border-slate-200 shadow-xs text-center space-y-2">
+                <TrendingUp className="w-8 h-8 text-slate-400 mx-auto" />
+                <p className="text-sm font-semibold text-slate-900">No leads captured yet</p>
+                <p className="text-xs text-slate-600">
                   Run a site scan and submit the unlock gate to see prospects appear here with
                   ready-to-send Plan 1 / Plan 2 pitch scripts.
                 </p>
@@ -248,22 +248,22 @@ export default function AdminLeadsPage() {
                 {filteredLeads.map((lead) => (
                   <div
                     key={lead.id}
-                    className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4"
+                    className="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-4"
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-bold text-white">{lead.name}</h3>
+                          <h3 className="text-base font-bold text-slate-900">{lead.name}</h3>
                           {lead.company && lead.company !== "N/A" && (
-                            <span className="text-xs text-slate-400">({lead.company})</span>
+                            <span className="text-xs text-slate-500">({lead.company})</span>
                           )}
                           <span
                             className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
                               lead.selectedPlan === "rapid24_48h"
-                                ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                                ? "bg-amber-50 text-amber-800 border border-amber-200"
                                 : lead.selectedPlan === "retainer"
-                                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                                : "bg-sky-500/15 text-sky-300 border border-sky-500/30"
+                                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                : "bg-blue-50 text-blue-800 border border-blue-200"
                             }`}
                           >
                             {lead.selectedPlan === "rapid24_48h"
@@ -275,18 +275,18 @@ export default function AdminLeadsPage() {
                           <span
                             className={`text-[10px] font-mono px-2 py-0.5 rounded ${
                               lead.emailSent
-                                ? "bg-emerald-500/10 text-emerald-400"
-                                : "bg-slate-800 text-slate-400"
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                : "bg-slate-100 text-slate-600 border border-slate-200"
                             }`}
                           >
                             {lead.emailSent ? "Email Sent (Resend)" : `Email: ${lead.emailProvider}`}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                           <a
                             href={`mailto:${lead.email}`}
-                            className="inline-flex items-center gap-1 text-sky-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-blue-600 hover:underline font-medium"
                           >
                             <Mail className="w-3.5 h-3.5" />
                             <span>{lead.email}</span>
@@ -296,18 +296,18 @@ export default function AdminLeadsPage() {
                               href={`https://wa.me/${lead.phone.replace(/[^0-9]/g, "")}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-emerald-400 hover:underline font-mono"
+                              className="inline-flex items-center gap-1 text-emerald-700 hover:underline font-mono font-medium"
                             >
                               <span>WhatsApp: {lead.phone}</span>
                             </a>
                           )}
-                          <span className="font-mono text-slate-400">
-                            Site: <strong className="text-white">{lead.domain}</strong>
+                          <span className="font-mono text-slate-600">
+                            Site: <strong className="text-slate-900">{lead.domain}</strong>
                           </span>
-                          <span className="font-mono text-amber-400">
-                            Score: {lead.currentScore}/100 → {lead.dplsScore}/100
+                          <span className="font-mono text-amber-700 font-semibold">
+                            Score: {lead.currentScore}/100 &rarr; {lead.dplsScore}/100
                           </span>
-                          <span className="font-mono text-indigo-300">
+                          <span className="font-mono text-indigo-700">
                             Leak: ~{lead.weeklyHoursWasted}h/wk
                           </span>
                         </div>
@@ -319,7 +319,7 @@ export default function AdminLeadsPage() {
                           onChange={(e) =>
                             handleStatusChange(lead.id, e.target.value as LeadStatus)
                           }
-                          className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                          className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-blue-600"
                         >
                           {STATUS_OPTIONS.map((st) => (
                             <option key={st} value={st}>
@@ -331,7 +331,7 @@ export default function AdminLeadsPage() {
                         <button
                           type="button"
                           onClick={() => handleCopyPitch(lead)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 text-xs font-semibold transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold transition cursor-pointer"
                         >
                           {copiedId === lead.id ? (
                             <>
@@ -351,7 +351,7 @@ export default function AdminLeadsPage() {
                             href={lead.shareUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition border border-slate-200"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>Report</span>
@@ -360,9 +360,9 @@ export default function AdminLeadsPage() {
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="text-[11px] text-slate-500 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span>
-                        <strong className="text-slate-300">Top Choke-Point:</strong>{" "}
+                        <strong className="text-slate-700">Top Choke-Point:</strong>{" "}
                         {lead.topBottleneck}
                       </span>
                       <span className="font-mono text-slate-500">

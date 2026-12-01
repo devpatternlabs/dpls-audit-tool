@@ -109,7 +109,7 @@ function ReportViewer() {
   }
 
   return (
-    <div className="pt-24 pb-20 min-h-screen bg-[#f8fafc]">
+    <div className="pt-8 sm:pt-12 pb-20 min-h-screen bg-[#f8fafc]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Header summary card */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm print-avoid-break">
