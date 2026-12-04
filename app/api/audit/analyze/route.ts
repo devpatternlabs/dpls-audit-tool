@@ -343,11 +343,13 @@ export async function POST(request: Request) {
     const auditId = `dpls-aud_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
 
     // Call Google PageSpeed Insights v5 REST API for BOTH Mobile & Desktop
-    const pageSpeedKey = process.env.PAGE_SPEED_API_KEY;
+    const pageSpeedKey = process.env.PAGE_SPEED_API_KEY?.trim();
     const psiMobileUrl = pageSpeedKey
       ? `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
           targetUrl
-        )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE&key=${pageSpeedKey}`
+        )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE&key=${encodeURIComponent(
+          pageSpeedKey
+        )}`
       : `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
           targetUrl
         )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=MOBILE`;
@@ -355,7 +357,9 @@ export async function POST(request: Request) {
     const psiDesktopUrl = pageSpeedKey
       ? `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
           targetUrl
-        )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP&key=${pageSpeedKey}`
+        )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP&key=${encodeURIComponent(
+          pageSpeedKey
+        )}`
       : `https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
           targetUrl
         )}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO&strategy=DESKTOP`;
@@ -377,8 +381,8 @@ export async function POST(request: Request) {
         fetchEndpointWithContent(`${parsedUrl.origin}/robots.txt`),
         fetchEndpointWithContent(`${parsedUrl.origin}/sitemap.xml`),
         fetchEndpointWithContent(`${parsedUrl.origin}/llms.txt`),
-        fetch(psiMobileUrl, { signal: AbortSignal.timeout(22000) }),
-        fetch(psiDesktopUrl, { signal: AbortSignal.timeout(22000) }),
+        fetch(psiMobileUrl, { signal: AbortSignal.timeout(40000) }),
+        fetch(psiDesktopUrl, { signal: AbortSignal.timeout(40000) }),
       ]);
 
     let rawHtml = "";
@@ -466,8 +470,22 @@ export async function POST(request: Request) {
     const categories = primaryAudit.categories;
     const coreWebVitals = primaryAudit.coreWebVitals;
     const currentScore = primaryAudit.overallScore;
-    const psiSuccess =
-      mobileAudit.auditSource === "google-psi" || desktopAudit.auditSource === "google-psi";
+    const mobileIsPsi = mobileAudit.auditSource === "google-psi";
+    const desktopIsPsi = desktopAudit.auditSource === "google-psi";
+    const bothArePsi = mobileIsPsi && desktopIsPsi;
+    const psiSuccess = mobileIsPsi || desktopIsPsi;
+
+    const auditSourceNote = bothArePsi
+      ? "Dual Mobile & Desktop measurements verified directly from Google PageSpeed Insights v5."
+      : psiSuccess
+      ? `Partial Google PageSpeed Insights v5 telemetry (${
+          mobileIsPsi ? "Mobile: Live PSI" : `Mobile: ${mobileAudit.auditSourceNote}`
+        } · ${
+          desktopIsPsi ? "Desktop: Live PSI" : `Desktop: ${desktopAudit.auditSourceNote}`
+        }).`
+      : `Live DOM & network inspection telemetry (${
+          pageSpeedKey ? "Google PSI API temporarily unavailable" : "PAGE_SPEED_API_KEY not configured"
+        }).`;
 
     // Technical Crawling & AI Reading Audits
     const googleCrawlAudit = buildGoogleCrawlAudit({
@@ -723,9 +741,7 @@ export async function POST(request: Request) {
       strategy,
       scannedAt: new Date().toISOString(),
       auditSource: psiSuccess ? "google-psi" : "dom-simulation",
-      auditSourceNote: psiSuccess
-        ? `Dual Mobile & Desktop measurements verified from Google PageSpeed Insights v5.`
-        : `Dual Mobile & Desktop live DOM & network inspection telemetry.`,
+      auditSourceNote,
       overallScoreCurrent: currentScore,
       overallScoreDpls: dplsScore,
       gradeCurrent,
