@@ -450,7 +450,7 @@ export function buildTechOptimizationPlaybook(params: {
           "Zero Plugin Disruption: Complete safety guarantee for WooCommerce checkout, payments, and wp-admin.",
         ],
         seamlessGuarantee:
-          "100% Seamless WordPress Guarantee: No plugin breakage, no design shifts, no downtime. Your wp-admin and shop operate identically, guaranteed 90+ Core Web Vitals.",
+          "100% Seamless WordPress Preservation: Zero plugin breakage, design shifts, or checkout downtime — backed by written-scope measured benchmarks.",
       };
 
     case "Django":

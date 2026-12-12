@@ -15,7 +15,7 @@ function buildShareUrl(request: Request, auditId: string, token?: string): strin
     try {
       origin = new URL(request.url).origin;
     } catch {
-      origin = "https://dpls-audit-tool.vercel.app";
+      origin = "https://audit.devpatternlabs.com";
     }
   }
   return token

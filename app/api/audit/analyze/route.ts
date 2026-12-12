@@ -526,7 +526,7 @@ export async function POST(request: Request) {
         ? "D (Sluggish · Below Target)"
         : "F (Below 50% Performance Drag)";
 
-    const gradeDpls = `A+ (${dplsScore}/100 Guaranteed 90+)`;
+    const gradeDpls = `A+ (Target ${dplsScore}/100)`;
 
     detectedStack.googleCrawlAudit = googleCrawlAudit;
     detectedStack.aiReadingAudit = aiReadingAudit;
@@ -551,7 +551,7 @@ export async function POST(request: Request) {
         explanation:
           currentScore >= 85
             ? `Solid baseline. DPLS eliminates remaining main-thread TBT to reach ${dplsScore}/100.`
-            : `Optimization gap on ${detectedStack.framework}. Rapid 24-48h tuning unlocks guaranteed 90+ (${dplsScore}/100) performance with DPLS engineering support.`,
+            : `Optimization gap on ${detectedStack.framework}. Rapid 24-48h tuning targets ${dplsScore}/100 performance under written scope with DPLS engineering support.`,
       },
       {
         name: "Largest Contentful Paint (LCP)",

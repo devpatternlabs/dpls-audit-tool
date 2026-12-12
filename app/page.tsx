@@ -274,6 +274,17 @@ export default function HomePage() {
       }
 
       setLeadUnlocked(true);
+      if (typeof window !== "undefined") {
+        (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer =
+          (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer || [];
+        (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer.push({
+          event: "generate_lead",
+          form_name: "audit_blueprint_capture",
+          lead_source: "audit.devpatternlabs.com",
+          selected_plan: selectedPlan,
+          domain: auditResult.domain,
+        });
+      }
       setCaptureFeedback({
         message:
           data.message ||
@@ -357,14 +368,15 @@ export default function HomePage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black tracking-tight text-slate-900 leading-[1.12]">
-            Audit &amp; Optimize Any Platform to{" "}
+            Free Website{" "}
             <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-sky-600 to-cyan-600">
-              90+ Core Web Vitals
-            </span>
+              Speed, Crawl &amp; AI
+            </span>{" "}
+            Audit
           </h1>
 
           <p className="text-slate-600 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl mx-auto font-normal">
-            Simultaneous Mobile &amp; Desktop Google PageSpeed Insights v5 analysis, Google Crawling audit, and AI Reading readiness—all in one crisp diagnostic teardown.
+            Check mobile and desktop speed, crawl health, and AI readability—and get a written, fixed-price fix plan.
           </p>
 
           {/* Sleek Trust Pill Strip */}
@@ -626,12 +638,12 @@ export default function HomePage() {
                     <span className="italic text-[#0284c7]">Technology</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-                    Select your framework below to inspect typical unoptimized PageSpeed scores and how Dev Pattern Labs re-engineers it to 90+.
+                    Select your framework below to inspect typical unoptimized PageSpeed scores and our target benchmarks on qualifying builds.
                   </p>
                 </div>
                 <span className="text-xs font-mono px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold inline-flex items-center gap-1.5 self-start md:self-auto">
                   <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>24–48h Guaranteed Handover</span>
+                  <span>24–48h Fixed-Scope Fix</span>
                 </span>
               </div>
 
@@ -822,12 +834,17 @@ export default function HomePage() {
                     </div>
                     <h3 className="text-base font-bold text-slate-900">24–48h Rapid Fix</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Surgical code-level remediation across Next.js, WordPress, Django, and Laravel with guaranteed 90+ handover.
+                      Surgical code-level remediation across Next.js, WordPress, Django, and Laravel on agreed pages with measured before-and-after benchmarks.
                     </p>
                   </div>
-                  <span className="text-[11px] font-mono font-bold text-amber-700 pt-2.5 border-t border-slate-100 block">
-                    Guaranteed 90+ Handover
-                  </span>
+                  <a
+                    href="https://devpatternlabs.com/terms-of-service/#guarantee"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-mono font-bold text-amber-700 pt-2.5 border-t border-slate-100 block hover:underline"
+                  >
+                    Written-Scope Milestone SLA ↗
+                  </a>
                 </div>
               </div>
             </div>
@@ -891,7 +908,7 @@ export default function HomePage() {
                       </li>
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                        <span>Live Google PageSpeed 90+ verified handover</span>
+                        <span>Agreed pages only with measured before-and-after report</span>
                       </li>
                     </ul>
                   </div>
@@ -901,7 +918,7 @@ export default function HomePage() {
                     onClick={() => setSelectedPlan("rapid24_48h")}
                     className="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs text-center transition block shadow-xs"
                   >
-                    Scan &amp; Book Rapid Sprint ($199)
+                    Scan &amp; Book Speed Fix ($199)
                   </a>
                 </div>
 
@@ -944,7 +961,7 @@ export default function HomePage() {
                       </li>
                       <li className="flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                        <span>Verified Google PageSpeed 90+ before handover</span>
+                        <span>Written scope with measured before-and-after benchmarks</span>
                       </li>
                     </ul>
                   </div>
@@ -954,7 +971,7 @@ export default function HomePage() {
                     onClick={() => setSelectedPlan("sprint")}
                     className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs text-center transition block shadow-xs"
                   >
-                    Scan &amp; Book 14-Day Sprint ($599)
+                    Scan &amp; Book Performance Sprint ($599)
                   </a>
                 </div>
 
@@ -1012,10 +1029,20 @@ export default function HomePage() {
                     onClick={() => setSelectedPlan("retainer")}
                     className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center transition block shadow-xs"
                   >
-                    Scan &amp; Retain Tech Partner ($999/mo)
+                    Scan &amp; Request Care Plan ($999/mo)
                   </a>
                 </div>
               </div>
+              <p className="text-center text-xs text-slate-500">
+                Fixed written scope &amp; measured before-and-after benchmarks (90+ PageSpeed target applies only under qualifying conditions in our{" "}
+                <a href="https://devpatternlabs.com/terms-of-service/#guarantee" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-semibold">
+                  Guarantee Terms
+                </a>
+                ). Looking for Next.js ($555) or Commerce ($333) builds?{" "}
+                <a href="https://devpatternlabs.com/pricing/" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-semibold">
+                  See full pricing &rarr;
+                </a>
+              </p>
             </div>
 
             {/* 4. Bottom Free Report Lead Banner */}
@@ -1112,7 +1139,7 @@ export default function HomePage() {
                     <span>Next Step: Select Your Optimization Strategy</span>
                   </div>
                   <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                    Send Report to Your Email &amp; Unlock 90+ Roadmap
+                    Send Report to Your Email &amp; Unlock Fix Plan
                   </h3>
                   <p className="text-slate-600 text-sm max-w-xl mx-auto">
                     Select your preferred path below and leave your email to receive this complete comparative audit report, pricing breakdown, and step-by-step roadmap.
@@ -1172,7 +1199,7 @@ export default function HomePage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                          <span>Live Google PageSpeed 90+ verified handover</span>
+                          <span>Agreed pages only &amp; measured before/after benchmark</span>
                         </li>
                       </ul>
                     </div>
@@ -1241,7 +1268,7 @@ export default function HomePage() {
                         </li>
                         <li className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                          <span>Verified Google PageSpeed 90+ before handover</span>
+                          <span>Written scope with measured before/after benchmark</span>
                         </li>
                       </ul>
                     </div>

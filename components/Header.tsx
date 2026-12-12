@@ -11,9 +11,9 @@ export default function Header() {
 
   const navLinks = [
     { label: "Services", href: `${BRAND_WEBSITE}/#services`, external: true },
+    { label: "Pricing", href: `${BRAND_WEBSITE}/pricing/`, external: true },
     { label: "Portfolio", href: `${BRAND_WEBSITE}/portfolio/`, external: true },
     { label: "Case Studies", href: `${BRAND_WEBSITE}/case-studies/`, external: true },
-    { label: "Process", href: `${BRAND_WEBSITE}/process/`, external: true },
     { label: "Blog", href: "https://blogs.devpatternlabs.com", external: true },
   ];
 

@@ -128,12 +128,12 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://postsprint.devpatternlabs.com"
+                  href="https://postsprintai.devpatternlabs.com/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-blue-600 transition flex items-center justify-between"
                 >
-                  <span>PostSprint Platform</span>
+                  <span>PostSprint AI</span>
                   <ArrowUpRight className="w-3 h-3 text-slate-400" />
                 </a>
               </li>
@@ -196,14 +196,41 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-[11px]">
           <p>© {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={`${BRAND_WEBSITE}/pricing/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-600 hover:text-blue-600 font-medium transition"
+            >
+              Pricing
+            </a>
+            <span className="text-slate-300">|</span>
+            <a
+              href={`${BRAND_WEBSITE}/privacy-policy/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-600 hover:text-blue-600 font-medium transition"
+            >
+              Privacy Policy
+            </a>
+            <span className="text-slate-300">|</span>
+            <a
+              href={`${BRAND_WEBSITE}/terms-of-service/#guarantee`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-600 hover:text-blue-600 font-medium transition"
+            >
+              Terms &amp; Guarantee
+            </a>
+            <span className="text-slate-300">|</span>
             <Link href="/admin" className="text-slate-400 hover:text-slate-700 transition">
               Internal Sales Admin
             </Link>
             <span className="text-slate-300">|</span>
             <span className="flex items-center gap-1 text-slate-600 font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Certified Core Web Vitals &amp; AEO Architecture</span>
+              <span>Written-Scope Benchmark SLA</span>
             </span>
           </div>
         </div>

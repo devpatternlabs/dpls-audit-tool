@@ -241,6 +241,17 @@ export function PageSpeedResultsView({
       }
 
       setLeadCaptured(true);
+      if (typeof window !== "undefined") {
+        (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer =
+          (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer || [];
+        (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer.push({
+          event: "generate_lead",
+          form_name: "audit_results_capture",
+          lead_source: "audit.devpatternlabs.com",
+          selected_plan: selectedPlan,
+          domain: audit.domain,
+        });
+      }
       confetti({
         particleCount: 90,
         spread: 70,
@@ -547,7 +558,11 @@ export function PageSpeedResultsView({
                 <span className="text-emerald-600">{targetScore}</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                Google PageSpeed classifies this {activeDevice} score in the <strong>Poor (0–49)</strong> zone. Dev Pattern Labs can re-audit this platform, diagnose root-cause JS hydration &amp; server bottlenecks, and engineer your site to guaranteed <strong>90+ Core Web Vitals in 24–48 hours</strong>.
+                Google PageSpeed classifies this {activeDevice} score in the <strong>Poor (0–49)</strong> zone. Dev Pattern Labs can audit this platform, diagnose root-cause JS hydration &amp; server bottlenecks, and target <strong>90+ Core Web Vitals in 24–48 hours</strong> under a written scope (see{" "}
+                <a href="https://devpatternlabs.com/terms-of-service/#guarantee" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline font-semibold">
+                  Guarantee Terms
+                </a>
+                ).
               </p>
             </div>
 
@@ -558,7 +573,7 @@ export function PageSpeedResultsView({
                 className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl btn-dpls-primary font-bold text-sm cursor-pointer"
               >
                 <Zap className="w-4 h-4 fill-white" />
-                <span>Request DPLS Re-Audit &amp; 90+ Fix</span>
+                <span>Request DPLS Re-Audit &amp; Fix Plan</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <span className="text-[11px] font-mono text-center text-slate-500 font-semibold">
@@ -748,7 +763,7 @@ export function PageSpeedResultsView({
                     We can optimize {audit.domain} from {performanceScore} to {targetScore}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Leave your email to receive this complete comparative audit report, exact architecture blueprint, and our guaranteed 24–48h optimization roadmap.
+                    Leave your email to receive this comparative audit report, written-scope fix plan, and measured benchmark targets.
                   </p>
                 </div>
 
@@ -760,7 +775,7 @@ export function PageSpeedResultsView({
                   </div>
                   <span className="text-slate-400 font-mono text-xl">&rarr;</span>
                   <div className="text-right">
-                    <span className="text-[10px] font-mono text-slate-500 block uppercase">DPLS Guaranteed Target</span>
+                    <span className="text-[10px] font-mono text-slate-500 block uppercase">DPLS Projected Target</span>
                     <span className="text-lg font-black text-emerald-600">{targetScore} / 100</span>
                   </div>
                 </div>

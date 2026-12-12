@@ -1,0 +1,13 @@
+# PatternAudit by Dev Pattern Labs
+
+> Free Website Speed Audit | Dev Pattern Labs (https://audit.devpatternlabs.com/)
+
+Check mobile and desktop Google PageSpeed Insights v5 performance, Googlebot crawl health (`/robots.txt`, sitemaps, canonicals), and AI readability (`Schema.org JSON-LD`, `/llms.txt`). Get a fixed-price fix plan.
+
+## Related Links
+- **Single Price List:** https://devpatternlabs.com/pricing/
+- **Privacy Policy:** https://devpatternlabs.com/privacy-policy/
+- **Guarantee Terms:** https://devpatternlabs.com/terms-of-service/#guarantee
+- **Main Agency:** https://devpatternlabs.com/
+- **PostSprint AI:** https://postsprintai.devpatternlabs.com/
+- **Engineering Blog:** https://blogs.devpatternlabs.com/
